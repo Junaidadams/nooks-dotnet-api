@@ -13,18 +13,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddApiLogging();
 
-var allowedOrigins = builder.Environment.IsDevelopment()
-    ? new[] { "http://localhost:5173" }
-    : new[] { "https://nooks.co.za" };
-
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(ConfigurationConstants.CorsPolicy, policy =>
     {
-        policy.WithOrigins(allowedOrigins)
+        policy.WithOrigins("http://localhost:5173", "http://localhost:5102", "https://www.nooks.co.za")
             .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials();
+            .AllowAnyMethod();
     });
 });
 
@@ -91,6 +86,10 @@ app.UseRateLimiter();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Nooks Integration Api V1");
+    });
 }
 
 app.MapHealthChecks("/health/live");

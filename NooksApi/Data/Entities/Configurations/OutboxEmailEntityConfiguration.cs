@@ -7,8 +7,6 @@ public class OutboxEmailEntityConfiguration : IEntityTypeConfiguration<OutboxEma
 {
     public void Configure(EntityTypeBuilder<OutboxEmail> builder)
     {
-        builder.HasIndex(x => x.Status);
-        
-        builder.HasIndex(x => x.NextAttemptAt);
+        builder.HasIndex(x => new { x.Status, x.NextAttemptAt });
     }
 }

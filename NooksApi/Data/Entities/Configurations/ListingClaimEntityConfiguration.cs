@@ -7,9 +7,26 @@ public class ListingClaimEntityConfiguration : IEntityTypeConfiguration<ListingC
 {
     public void Configure(EntityTypeBuilder<ListingClaim> builder)
     {
-        builder.HasIndex(x => x.ListingId);
+        builder.HasIndex(x => new { x.ListingId, x.Status });
+
         builder.HasIndex(x => x.Status);
+
         builder.Property(x => x.ProofKeys)
             .HasColumnType("text[]");
+
+        builder.HasOne(x => x.Listing)
+            .WithMany()
+            .HasForeignKey(x => x.ListingId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(x => x.ReviewedById)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -19,7 +19,7 @@ namespace NooksApi.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
@@ -254,6 +254,11 @@ namespace NooksApi.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("phone_number_confirmed");
 
+                    b.PrimitiveCollection<List<int>>("PreferredCertifierIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("preferred_certifier_ids");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text")
                         .HasColumnName("security_stamp");
@@ -324,36 +329,13 @@ namespace NooksApi.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_audit_entries");
 
+                    b.HasIndex("ActorId")
+                        .HasDatabaseName("ix_audit_entries_actor_id");
+
+                    b.HasIndex("EntityType", "EntityId")
+                        .HasDatabaseName("ix_audit_entries_entity_type_entity_id");
+
                     b.ToTable("audit_entries", (string)null);
-                });
-
-            modelBuilder.Entity("NooksApi.Data.Entities.Category", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Icon")
-                        .HasColumnType("text")
-                        .HasColumnName("icon");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("name");
-
-                    b.Property<string>("Slug")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("slug");
-
-                    b.HasKey("Id")
-                        .HasName("pk_categories");
-
-                    b.ToTable("categories", (string)null);
                 });
 
             modelBuilder.Entity("NooksApi.Data.Entities.Certifier", b =>
@@ -389,27 +371,6 @@ namespace NooksApi.Data.Migrations
                     b.ToTable("certifiers", (string)null);
                 });
 
-            modelBuilder.Entity("NooksApi.Data.Entities.GeocodeCacheEntry", b =>
-                {
-                    b.Property<string>("Key")
-                        .HasColumnType("text")
-                        .HasColumnName("key");
-
-                    b.Property<DateTime>("CachedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("cached_at");
-
-                    b.Property<string>("ResultJson")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("result_json");
-
-                    b.HasKey("Key")
-                        .HasName("pk_geocode_cache_entries");
-
-                    b.ToTable("geocode_cache_entries", (string)null);
-                });
-
             modelBuilder.Entity("NooksApi.Data.Entities.Listing", b =>
                 {
                     b.Property<Guid>("Id")
@@ -421,8 +382,8 @@ namespace NooksApi.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("address_line");
 
-                    b.Property<string>("Category")
-                        .HasColumnType("text")
+                    b.Property<int>("Category")
+                        .HasColumnType("integer")
                         .HasColumnName("category");
 
                     b.Property<DateTime?>("CertificateExpiresOn")
@@ -519,6 +480,11 @@ namespace NooksApi.Data.Migrations
                     b.HasIndex("LastVerifiedById")
                         .HasDatabaseName("ix_listings_last_verified_by_id");
 
+                    b.HasIndex("Location")
+                        .HasDatabaseName("ix_listings_location");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Location"), "gist");
+
                     b.HasIndex("Slug")
                         .IsUnique()
                         .HasDatabaseName("ix_listings_slug");
@@ -580,73 +546,19 @@ namespace NooksApi.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_listing_claims");
 
-                    b.HasIndex("ListingId")
-                        .HasDatabaseName("ix_listing_claims_listing_id");
+                    b.HasIndex("ReviewedById")
+                        .HasDatabaseName("ix_listing_claims_reviewed_by_id");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("ix_listing_claims_status");
 
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_listing_claims_user_id");
+
+                    b.HasIndex("ListingId", "Status")
+                        .HasDatabaseName("ix_listing_claims_listing_id_status");
+
                     b.ToTable("listing_claims", (string)null);
-                });
-
-            modelBuilder.Entity("NooksApi.Data.Entities.ListingIssueReport", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("Details")
-                        .HasColumnType("text")
-                        .HasColumnName("details");
-
-                    b.Property<Guid>("ListingId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("listing_id");
-
-                    b.Property<Guid?>("ReporterId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("reporter_id");
-
-                    b.Property<DateTime?>("ResolvedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("resolved_at");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("integer")
-                        .HasColumnName("type");
-
-                    b.HasKey("Id")
-                        .HasName("pk_listing_issue_reports");
-
-                    b.HasIndex("ListingId")
-                        .HasDatabaseName("ix_listing_issue_reports_listing_id");
-
-                    b.ToTable("listing_issue_reports", (string)null);
-                });
-
-            modelBuilder.Entity("NooksApi.Data.Entities.ListingOwner", b =>
-                {
-                    b.Property<Guid>("ListingId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("listing_id");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
-                    b.Property<DateTime>("GrantedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("granted_at");
-
-                    b.HasKey("ListingId", "UserId")
-                        .HasName("pk_listing_owners");
-
-                    b.ToTable("listing_owners", (string)null);
                 });
 
             modelBuilder.Entity("NooksApi.Data.Entities.ListingPhoto", b =>
@@ -686,6 +598,9 @@ namespace NooksApi.Data.Migrations
 
                     b.HasIndex("ListingId")
                         .HasDatabaseName("ix_listing_photos_listing_id");
+
+                    b.HasIndex("UploadedById")
+                        .HasDatabaseName("ix_listing_photos_uploaded_by_id");
 
                     b.ToTable("listing_photos", (string)null);
                 });
@@ -783,13 +698,84 @@ namespace NooksApi.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_outbox_emails");
 
-                    b.HasIndex("NextAttemptAt")
-                        .HasDatabaseName("ix_outbox_emails_next_attempt_at");
-
-                    b.HasIndex("Status")
-                        .HasDatabaseName("ix_outbox_emails_status");
+                    b.HasIndex("Status", "NextAttemptAt")
+                        .HasDatabaseName("ix_outbox_emails_status_next_attempt_at");
 
                     b.ToTable("outbox_emails", (string)null);
+                });
+
+            modelBuilder.Entity("NooksApi.Data.Entities.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("text")
+                        .HasColumnName("details");
+
+                    b.Property<Guid?>("ListingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("listing_id");
+
+                    b.Property<int?>("ListingReason")
+                        .HasColumnType("integer")
+                        .HasColumnName("listing_reason");
+
+                    b.Property<Guid?>("ReporterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<string>("Resolution")
+                        .HasColumnType("text")
+                        .HasColumnName("resolution");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<Guid?>("ResolvedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("resolved_by_id");
+
+                    b.Property<Guid?>("ReviewId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("review_id");
+
+                    b.Property<int?>("ReviewReason")
+                        .HasColumnType("integer")
+                        .HasColumnName("review_reason");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reports");
+
+                    b.HasIndex("ListingId")
+                        .HasDatabaseName("ix_reports_listing_id");
+
+                    b.HasIndex("ReporterId")
+                        .HasDatabaseName("ix_reports_reporter_id");
+
+                    b.HasIndex("ResolvedAt")
+                        .HasDatabaseName("ix_reports_resolved_at");
+
+                    b.HasIndex("ResolvedById")
+                        .HasDatabaseName("ix_reports_resolved_by_id");
+
+                    b.HasIndex("ReviewId", "ReporterId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_reports_review_id_reporter_id");
+
+                    b.ToTable("reports", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_reports_exactly_one_target", "(listing_id IS NULL) <> (review_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_reports_reason_matches_target", "(listing_id IS NOT NULL AND listing_reason IS NOT NULL AND review_reason IS NULL) OR (review_id IS NOT NULL AND review_reason IS NOT NULL AND listing_reason IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("NooksApi.Data.Entities.Review", b =>
@@ -830,53 +816,14 @@ namespace NooksApi.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_reviews");
 
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_reviews_user_id");
+
                     b.HasIndex("ListingId", "UserId")
                         .IsUnique()
                         .HasDatabaseName("ix_reviews_listing_id_user_id");
 
                     b.ToTable("reviews", (string)null);
-                });
-
-            modelBuilder.Entity("NooksApi.Data.Entities.ReviewReport", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("reason");
-
-                    b.Property<Guid>("ReporterId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("reporter_id");
-
-                    b.Property<string>("Resolution")
-                        .HasColumnType("text")
-                        .HasColumnName("resolution");
-
-                    b.Property<DateTime?>("ResolvedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("resolved_at");
-
-                    b.Property<Guid>("ReviewId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("review_id");
-
-                    b.HasKey("Id")
-                        .HasName("pk_review_reports");
-
-                    b.HasIndex("ReviewId", "ReporterId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_review_reports_review_id_reporter_id");
-
-                    b.ToTable("review_reports", (string)null);
                 });
 
             modelBuilder.Entity("NooksApi.Data.Entities.SavedListing", b =>
@@ -900,25 +847,6 @@ namespace NooksApi.Data.Migrations
                         .HasDatabaseName("ix_saved_listings_listing_id");
 
                     b.ToTable("saved_listings", (string)null);
-                });
-
-            modelBuilder.Entity("NooksApi.Data.Entities.UserCertifierPreference", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
-                    b.Property<int>("CertifierId")
-                        .HasColumnType("integer")
-                        .HasColumnName("certifier_id");
-
-                    b.HasKey("UserId", "CertifierId")
-                        .HasName("pk_user_certifier_preferences");
-
-                    b.HasIndex("CertifierId")
-                        .HasDatabaseName("ix_user_certifier_preferences_certifier_id");
-
-                    b.ToTable("user_certifier_preferences", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -978,21 +906,33 @@ namespace NooksApi.Data.Migrations
                         .HasConstraintName("fk_asp_net_user_tokens_asp_net_users_user_id");
                 });
 
+            modelBuilder.Entity("NooksApi.Data.Entities.AuditEntry", b =>
+                {
+                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_audit_entries_asp_net_users_actor_id");
+                });
+
             modelBuilder.Entity("NooksApi.Data.Entities.Listing", b =>
                 {
                     b.HasOne("NooksApi.Data.Entities.Certifier", "Certifier")
                         .WithMany()
                         .HasForeignKey("CertifierId")
+                        .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_listings_certifiers_certifier_id");
 
                     b.HasOne("NooksApi.Data.Entities.AppUser", "LastVerifiedBy")
                         .WithMany()
                         .HasForeignKey("LastVerifiedById")
+                        .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_listings_users_last_verified_by_id");
 
                     b.HasOne("NooksApi.Data.Entities.AppUser", "SubmittedBy")
                         .WithMany()
                         .HasForeignKey("SubmittedById")
+                        .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_listings_users_submitted_by_id");
 
                     b.Navigation("Certifier");
@@ -1011,17 +951,18 @@ namespace NooksApi.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_listing_claims_listings_listing_id");
 
-                    b.Navigation("Listing");
-                });
-
-            modelBuilder.Entity("NooksApi.Data.Entities.ListingOwner", b =>
-                {
-                    b.HasOne("NooksApi.Data.Entities.Listing", "Listing")
+                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
                         .WithMany()
-                        .HasForeignKey("ListingId")
+                        .HasForeignKey("ReviewedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_listing_claims_asp_net_users_reviewed_by_id");
+
+                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_listing_owners_listings_listing_id");
+                        .HasConstraintName("fk_listing_claims_asp_net_users_user_id");
 
                     b.Navigation("Listing");
                 });
@@ -1034,6 +975,12 @@ namespace NooksApi.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_listing_photos_listings_listing_id");
+
+                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_listing_photos_asp_net_users_uploaded_by_id");
 
                     b.Navigation("Listing");
                 });
@@ -1050,6 +997,37 @@ namespace NooksApi.Data.Migrations
                     b.Navigation("Listing");
                 });
 
+            modelBuilder.Entity("NooksApi.Data.Entities.Report", b =>
+                {
+                    b.HasOne("NooksApi.Data.Entities.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_reports_listings_listing_id");
+
+                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_reports_asp_net_users_reporter_id");
+
+                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_reports_asp_net_users_resolved_by_id");
+
+                    b.HasOne("NooksApi.Data.Entities.Review", "Review")
+                        .WithMany()
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_reports_reviews_review_id");
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("Review");
+                });
+
             modelBuilder.Entity("NooksApi.Data.Entities.Review", b =>
                 {
                     b.HasOne("NooksApi.Data.Entities.Listing", "Listing")
@@ -1058,6 +1036,12 @@ namespace NooksApi.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_reviews_listings_listing_id");
+
+                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_reviews_asp_net_users_user_id");
 
                     b.Navigation("Listing");
                 });
@@ -1071,19 +1055,14 @@ namespace NooksApi.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_saved_listings_listings_listing_id");
 
-                    b.Navigation("Listing");
-                });
-
-            modelBuilder.Entity("NooksApi.Data.Entities.UserCertifierPreference", b =>
-                {
-                    b.HasOne("NooksApi.Data.Entities.Certifier", "Certifier")
+                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
                         .WithMany()
-                        .HasForeignKey("CertifierId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_user_certifier_preferences_certifiers_certifier_id");
+                        .HasConstraintName("fk_saved_listings_asp_net_users_user_id");
 
-                    b.Navigation("Certifier");
+                    b.Navigation("Listing");
                 });
 #pragma warning restore 612, 618
         }

@@ -8,7 +8,7 @@ public class Listing : BaseEntity
     public string Slug { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
-    public string? Category { get; set; }
+    public ListingCategory Category { get; set; }
     public string? AddressLine { get; set; }
     public string? Suburb { get; set; }
     public Point? Location { get; set; }

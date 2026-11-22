@@ -4,5 +4,6 @@ public enum ListingClaimStatus
 {
     Pending,
     Approved,
-    Rejected
+    Rejected,
+    Revoked
 }

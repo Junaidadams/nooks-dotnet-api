@@ -8,23 +8,28 @@ public class ListingEntityConfiguration : IEntityTypeConfiguration<Listing>
     public void Configure(EntityTypeBuilder<Listing> builder)
     {
         builder.HasIndex(x => x.Slug).IsUnique();
-        
+
         builder.HasIndex(x => x.Status);
-        
+
         builder.HasIndex(x => x.HalaalStatus);
-        
+
         builder.Property(x => x.Location).HasColumnType("geography(Point,4326)");
-        
+
+        builder.HasIndex(x => x.Location).HasMethod("gist");
+
         builder.HasOne(x => x.Certifier)
             .WithMany()
-            .HasForeignKey(x => x.CertifierId);
-        
+            .HasForeignKey(x => x.CertifierId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         builder.HasOne(x => x.LastVerifiedBy)
             .WithMany()
-            .HasForeignKey(x => x.LastVerifiedById);
-        
+            .HasForeignKey(x => x.LastVerifiedById)
+            .OnDelete(DeleteBehavior.SetNull);
+
         builder.HasOne(x => x.SubmittedBy)
             .WithMany()
-            .HasForeignKey(x => x.SubmittedById);
-        }
+            .HasForeignKey(x => x.SubmittedById)
+            .OnDelete(DeleteBehavior.SetNull);
+    }
 }

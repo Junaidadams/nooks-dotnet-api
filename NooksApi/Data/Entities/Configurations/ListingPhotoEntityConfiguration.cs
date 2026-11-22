@@ -8,9 +8,15 @@ public class ListingPhotoEntityConfiguration : IEntityTypeConfiguration<ListingP
     public void Configure(EntityTypeBuilder<ListingPhoto> builder)
     {
         builder.HasIndex(x => x.ListingId);
-        
+
         builder.HasOne(x => x.Listing)
             .WithMany()
             .HasForeignKey(x => x.ListingId)
-            .OnDelete(DeleteBehavior.Cascade);    }
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(x => x.UploadedById)
+            .OnDelete(DeleteBehavior.SetNull);
+    }
 }

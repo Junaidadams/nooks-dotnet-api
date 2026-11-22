@@ -8,9 +8,15 @@ public class SavedListingEntityConfiguration : IEntityTypeConfiguration<SavedLis
     public void Configure(EntityTypeBuilder<SavedListing> builder)
     {
         builder.HasKey(x => new { x.UserId, x.ListingId });
-        
+
         builder.HasOne(x => x.Listing)
             .WithMany()
             .HasForeignKey(x => x.ListingId)
-            .OnDelete(DeleteBehavior.Cascade);    }
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
 }

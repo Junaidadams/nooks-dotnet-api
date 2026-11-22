@@ -9,5 +9,6 @@ public class AppUser : IdentityUser<Guid>
     public string? AvatarKey { get; set; }
     public UserTier Tier { get; set; } = UserTier.Free;
     public bool ShowNotCertified { get; set; }
+    public List<int> PreferredCertifierIds { get; set; } = new();
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

@@ -13,23 +13,22 @@ public class NooksDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
     }
 
     public DbSet<Listing> Listings => Set<Listing>();
-    public DbSet<Category> Categories => Set<Category>();
     public DbSet<Certifier> Certifiers => Set<Certifier>();
     public DbSet<OpeningPeriod> OpeningPeriods => Set<OpeningPeriod>();
     public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
     public DbSet<SavedListing> SavedListings => Set<SavedListing>();
-    public DbSet<UserCertifierPreference> UserCertifierPreferences => Set<UserCertifierPreference>();
     public DbSet<Review> Reviews => Set<Review>();
-    public DbSet<ReviewReport> ReviewReports => Set<ReviewReport>();
-    public DbSet<ListingIssueReport> ListingIssueReports => Set<ListingIssueReport>();
+    public DbSet<Report> Reports => Set<Report>();
     public DbSet<ListingClaim> ListingClaims => Set<ListingClaim>();
-    public DbSet<ListingOwner> ListingOwners => Set<ListingOwner>();
     public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
-    public DbSet<GeocodeCacheEntry> GeocodeCacheEntries => Set<GeocodeCacheEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
+        base.OnModelCreating(builder);
+
+        builder.HasPostgresExtension("postgis");
+
         builder.ApplyConfigurationsFromAssembly(typeof(NooksDbContext).Assembly);
     }
 }

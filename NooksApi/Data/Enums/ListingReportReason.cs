@@ -1,6 +1,6 @@
 namespace NooksApi.Data.Enums;
 
-public enum ListingIssueReportType
+public enum ListingReportReason
 {
     ClosedPermanently,
     NoLongerHalaal,

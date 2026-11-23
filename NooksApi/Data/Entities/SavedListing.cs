@@ -7,4 +7,5 @@ public class SavedListing
     public DateTime SavedAt { get; set; } = DateTime.UtcNow;
 
     public Listing? Listing { get; set; }
+    public AppUser? User { get; set; }
 }

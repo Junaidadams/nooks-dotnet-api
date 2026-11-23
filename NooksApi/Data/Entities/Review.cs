@@ -11,4 +11,5 @@ public class Review : BaseEntity
     public ReviewStatus Status { get; set; } = ReviewStatus.Published;
 
     public Listing? Listing { get; set; }
+    public AppUser? User { get; set; }
 }

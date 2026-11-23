@@ -10,11 +10,11 @@ public class ListingPhotoEntityConfiguration : IEntityTypeConfiguration<ListingP
         builder.HasIndex(x => x.ListingId);
 
         builder.HasOne(x => x.Listing)
-            .WithMany()
+            .WithMany(x => x.Photos)
             .HasForeignKey(x => x.ListingId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<AppUser>()
+        builder.HasOne(x => x.UploadedBy)
             .WithMany()
             .HasForeignKey(x => x.UploadedById)
             .OnDelete(DeleteBehavior.SetNull);

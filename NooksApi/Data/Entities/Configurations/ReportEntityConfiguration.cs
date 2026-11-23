@@ -34,12 +34,12 @@ public class ReportEntityConfiguration : IEntityTypeConfiguration<Report>
             .HasForeignKey(x => x.ReviewId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<AppUser>()
+        builder.HasOne(x => x.Reporter)
             .WithMany()
             .HasForeignKey(x => x.ReporterId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasOne<AppUser>()
+        builder.HasOne(x => x.ResolvedBy)
             .WithMany()
             .HasForeignKey(x => x.ResolvedById)
             .OnDelete(DeleteBehavior.SetNull);

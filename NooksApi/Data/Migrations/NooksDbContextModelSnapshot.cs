@@ -378,6 +378,10 @@ namespace NooksApi.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean")
+                        .HasColumnName("active");
+
                     b.Property<string>("AddressLine")
                         .HasColumnType("text")
                         .HasColumnName("address_line");
@@ -568,6 +572,10 @@ namespace NooksApi.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean")
+                        .HasColumnName("active");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -611,6 +619,10 @@ namespace NooksApi.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean")
+                        .HasColumnName("active");
 
                     b.Property<TimeOnly>("ClosesAt")
                         .HasColumnType("time without time zone")
@@ -785,6 +797,10 @@ namespace NooksApi.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean")
+                        .HasColumnName("active");
+
                     b.Property<string>("Body")
                         .HasColumnType("text")
                         .HasColumnName("body");
@@ -951,44 +967,50 @@ namespace NooksApi.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_listing_claims_listings_listing_id");
 
-                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                    b.HasOne("NooksApi.Data.Entities.AppUser", "ReviewedBy")
                         .WithMany()
                         .HasForeignKey("ReviewedById")
                         .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_listing_claims_asp_net_users_reviewed_by_id");
+                        .HasConstraintName("fk_listing_claims_users_reviewed_by_id");
 
-                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                    b.HasOne("NooksApi.Data.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_listing_claims_asp_net_users_user_id");
+                        .HasConstraintName("fk_listing_claims_users_user_id");
 
                     b.Navigation("Listing");
+
+                    b.Navigation("ReviewedBy");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("NooksApi.Data.Entities.ListingPhoto", b =>
                 {
                     b.HasOne("NooksApi.Data.Entities.Listing", "Listing")
-                        .WithMany()
+                        .WithMany("Photos")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_listing_photos_listings_listing_id");
 
-                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                    b.HasOne("NooksApi.Data.Entities.AppUser", "UploadedBy")
                         .WithMany()
                         .HasForeignKey("UploadedById")
                         .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_listing_photos_asp_net_users_uploaded_by_id");
+                        .HasConstraintName("fk_listing_photos_users_uploaded_by_id");
 
                     b.Navigation("Listing");
+
+                    b.Navigation("UploadedBy");
                 });
 
             modelBuilder.Entity("NooksApi.Data.Entities.OpeningPeriod", b =>
                 {
                     b.HasOne("NooksApi.Data.Entities.Listing", "Listing")
-                        .WithMany()
+                        .WithMany("OpeningPeriods")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
@@ -1005,17 +1027,17 @@ namespace NooksApi.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_reports_listings_listing_id");
 
-                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                    b.HasOne("NooksApi.Data.Entities.AppUser", "Reporter")
                         .WithMany()
                         .HasForeignKey("ReporterId")
                         .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_reports_asp_net_users_reporter_id");
+                        .HasConstraintName("fk_reports_users_reporter_id");
 
-                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                    b.HasOne("NooksApi.Data.Entities.AppUser", "ResolvedBy")
                         .WithMany()
                         .HasForeignKey("ResolvedById")
                         .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_reports_asp_net_users_resolved_by_id");
+                        .HasConstraintName("fk_reports_users_resolved_by_id");
 
                     b.HasOne("NooksApi.Data.Entities.Review", "Review")
                         .WithMany()
@@ -1025,25 +1047,31 @@ namespace NooksApi.Data.Migrations
 
                     b.Navigation("Listing");
 
+                    b.Navigation("Reporter");
+
+                    b.Navigation("ResolvedBy");
+
                     b.Navigation("Review");
                 });
 
             modelBuilder.Entity("NooksApi.Data.Entities.Review", b =>
                 {
                     b.HasOne("NooksApi.Data.Entities.Listing", "Listing")
-                        .WithMany()
+                        .WithMany("Reviews")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_reviews_listings_listing_id");
 
-                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                    b.HasOne("NooksApi.Data.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_reviews_asp_net_users_user_id");
+                        .HasConstraintName("fk_reviews_users_user_id");
 
                     b.Navigation("Listing");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("NooksApi.Data.Entities.SavedListing", b =>
@@ -1055,14 +1083,25 @@ namespace NooksApi.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_saved_listings_listings_listing_id");
 
-                    b.HasOne("NooksApi.Data.Entities.AppUser", null)
+                    b.HasOne("NooksApi.Data.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_saved_listings_asp_net_users_user_id");
+                        .HasConstraintName("fk_saved_listings_users_user_id");
 
                     b.Navigation("Listing");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("NooksApi.Data.Entities.Listing", b =>
+                {
+                    b.Navigation("OpeningPeriods");
+
+                    b.Navigation("Photos");
+
+                    b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
         }

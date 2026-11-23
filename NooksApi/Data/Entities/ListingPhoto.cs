@@ -8,4 +8,5 @@ public class ListingPhoto : BaseEntity
     public Guid? UploadedById { get; set; }
 
     public Listing? Listing { get; set; }
+    public AppUser? UploadedBy { get; set; }
 }

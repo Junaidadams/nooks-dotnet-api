@@ -10,7 +10,7 @@ public class OpeningPeriodEntityConfiguration : IEntityTypeConfiguration<Opening
         builder.HasIndex(x => x.ListingId);
       
         builder.HasOne(x => x.Listing)
-            .WithMany()
+            .WithMany(x => x.OpeningPeriods)
             .HasForeignKey(x => x.ListingId)
             .OnDelete(DeleteBehavior.Cascade);    }
 }

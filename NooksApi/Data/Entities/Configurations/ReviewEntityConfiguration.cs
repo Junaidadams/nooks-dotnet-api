@@ -10,11 +10,11 @@ public class ReviewEntityConfiguration : IEntityTypeConfiguration<Review>
         builder.HasIndex(x => new { x.ListingId, x.UserId }).IsUnique();
 
         builder.HasOne(x => x.Listing)
-            .WithMany()
+            .WithMany(x => x.Reviews)
             .HasForeignKey(x => x.ListingId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<AppUser>()
+        builder.HasOne(x => x.User)
             .WithMany()
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.SetNull);

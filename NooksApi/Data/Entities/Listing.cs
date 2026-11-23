@@ -29,4 +29,8 @@ public class Listing : BaseEntity
     public Certifier? Certifier { get; set; }
     public AppUser? LastVerifiedBy { get; set; }
     public AppUser? SubmittedBy { get; set; }
+
+    public ICollection<ListingPhoto> Photos { get; set; } = new List<ListingPhoto>();
+    public ICollection<OpeningPeriod> OpeningPeriods { get; set; } = new List<OpeningPeriod>();
+    public ICollection<Review> Reviews { get; set; } = new List<Review>();
 }

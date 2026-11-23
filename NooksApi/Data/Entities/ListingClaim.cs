@@ -16,4 +16,6 @@ public class ListingClaim
     public string? ReviewNote { get; set; }
 
     public Listing? Listing { get; set; }
+    public AppUser? User { get; set; }
+    public AppUser? ReviewedBy { get; set; }
 }

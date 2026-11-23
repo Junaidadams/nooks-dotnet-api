@@ -18,4 +18,6 @@ public class Report
 
     public Listing? Listing { get; set; }
     public Review? Review { get; set; }
+    public AppUser? Reporter { get; set; }
+    public AppUser? ResolvedBy { get; set; }
 }

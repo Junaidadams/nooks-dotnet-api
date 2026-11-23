@@ -5,8 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using NooksApi.Constants;
 using NooksApi.Data;
 using NooksApi.Data.Entities;
+using NooksApi.Endpoints.Listings;
 using NooksApi.Extensions;
 using NooksApi.Handlers;
+using NooksApi.Services;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,6 +31,7 @@ builder.Services.AddDbContext<NooksDbContext>(options =>
         npgsqlOptions => npgsqlOptions.UseNetTopologySuite());
     options.UseSnakeCaseNamingConvention();
 });
+builder.Services.AddScoped<ListingService>();
 
 builder.Services.AddIdentity<AppUser, IdentityRole<Guid>>(options =>
 {
@@ -94,5 +97,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthChecks("/health/live");
 app.MapHealthChecks("/health/ready");
+app.MapListings();
 
 app.Run();

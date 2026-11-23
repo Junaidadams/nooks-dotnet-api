@@ -14,7 +14,7 @@ public class SavedListingEntityConfiguration : IEntityTypeConfiguration<SavedLis
             .HasForeignKey(x => x.ListingId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<AppUser>()
+        builder.HasOne(x => x.User)
             .WithMany()
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);

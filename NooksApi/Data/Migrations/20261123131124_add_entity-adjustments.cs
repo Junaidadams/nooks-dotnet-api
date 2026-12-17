@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace NooksApi.Migrations
+namespace NooksApi.Data.Migrations
 {
     /// <inheritdoc />
     public partial class add_entityadjustments : Migration

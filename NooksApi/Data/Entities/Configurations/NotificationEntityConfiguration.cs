@@ -42,7 +42,10 @@ public class NotificationEntityConfiguration : IEntityTypeConfiguration<Notifica
         builder.Property(x => x.SentAt)
             .HasColumnType("timestamp with time zone");
 
-        builder.HasIndex(x => new { x.Status, x.CreatedAt });
+        builder.Property(x => x.NextAttemptAt)
+            .HasColumnType("timestamp with time zone");
+
+        builder.HasIndex(x => new { x.Status, x.NextAttemptAt });
 
         builder.Property(x => x.CreatedAt)
             .HasDefaultValueSql("now()");

@@ -14,7 +14,7 @@ public class ResendEmailService
         _resend = resend;
     }
 
-    public async Task SendEmailAsync(SendEmailDto dto, CancellationToken ct = default)
+    public async Task SendEmailAsync(SendEmailDto dto, string idempotencyKey, CancellationToken ct = default)
     {
         var message = new EmailMessage();
         message.From = $"{EmailConstants.FromName} <{EmailConstants.FromAddress}>";
@@ -30,6 +30,6 @@ public class ResendEmailService
             message.TextBody = dto.Message;
         }
             
-        await _resend.EmailSendAsync(message, ct);
+        await _resend.EmailSendAsync(idempotencyKey, message, ct);
     }
 }

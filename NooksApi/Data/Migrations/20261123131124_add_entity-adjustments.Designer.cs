@@ -11,7 +11,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace NooksApi.Migrations
+namespace NooksApi.Data.Migrations
 {
     [DbContext(typeof(NooksDbContext))]
     [Migration("20261123131124_add_entity-adjustments")]

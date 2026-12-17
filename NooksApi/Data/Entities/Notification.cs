@@ -12,6 +12,8 @@ public class Notification : BaseEntity
     public NotificationStatus Status { get; private set; }
     public string? FailureReason { get; private set; }
     public DateTime? SentAt { get; private set; }
+    public int AttemptCount { get; private set; }
+    public DateTime? NextAttemptAt { get; private set; }
 
     public Notification() { }
 
@@ -37,14 +39,26 @@ public class Notification : BaseEntity
     {
         Status = NotificationStatus.Sent;
         FailureReason = null;
+        NextAttemptAt = null;
         SentAt = DateTime.UtcNow;
         IsUpdated();
     }
 
-    public void MarkAsFailed(string reason)
+    public void MarkAsFailed(string reason, int maxAttempts)
     {
-        Status = NotificationStatus.Failed;
+        AttemptCount++;
         FailureReason = reason;
+
+        if (AttemptCount >= maxAttempts)
+        {
+            Status = NotificationStatus.Failed;
+            NextAttemptAt = null;
+        }
+        else
+        {
+            NextAttemptAt = DateTime.UtcNow.AddMinutes(Math.Pow(2, AttemptCount));
+        }
+
         IsUpdated();
     }
 }

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using NooksApi.BackgroundJobs;
 using NooksApi.Constants;
 using NooksApi.Data;
 using NooksApi.Data.Entities;
@@ -9,7 +10,9 @@ using NooksApi.Endpoints.Listings;
 using NooksApi.Extensions;
 using NooksApi.Handlers;
 using NooksApi.Options;
+using NooksApi.Queues;
 using NooksApi.Services;
+using NooksApi.Services.Email;
 using Resend;
 using Serilog;
 
@@ -34,7 +37,13 @@ builder.Services.AddDbContext<NooksDbContext>(options =>
     options.UseSnakeCaseNamingConvention();
 });
 
+builder.Services.Configure<NotificationSweeperSettings>(
+    builder.Configuration.GetSection(nameof(NotificationSweeperSettings)));
+
+builder.Services.AddSingleton<OutboxChannel>();
 builder.Services.AddHostedService<MailProcessorService>();
+builder.Services.AddHostedService<NotificationSweeperJob>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ListingService>();
 
 builder.Services.AddHttpClient<ResendClient>();
@@ -106,7 +115,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/openapi/v1.json", "Nooks Integration Api V1");
+        options.SwaggerEndpoint("/openapi/v1.json", "Nooks Api V1");
     });
 }
 

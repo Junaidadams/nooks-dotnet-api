@@ -1,5 +1,4 @@
 using System.Threading.Channels;
-using NooksApi.Dtos.Emails;
 
 namespace NooksApi.Queues;
 
@@ -7,31 +6,18 @@ public sealed class OutboxChannel
 {
     private const int Capacity = 500;
 
-    private readonly Channel<OutboxMailRequest> _channel = Channel.CreateBounded<OutboxMailRequest>(new BoundedChannelOptions(Capacity)
+    private readonly Channel<Guid> _channel = Channel.CreateBounded<Guid>(new BoundedChannelOptions(Capacity)
     {
         FullMode = BoundedChannelFullMode.Wait,
         SingleReader = true,
         SingleWriter = false
     });
 
-    public ValueTask EnqueueAsync(OutboxMailRequest mailRequest, CancellationToken cancellationToken = default) 
-        => _channel.Writer.WriteAsync(mailRequest, cancellationToken);
-    
+    public ValueTask EnqueueAsync(Guid notificationId, CancellationToken cancellationToken = default)
+        => _channel.Writer.WriteAsync(notificationId, cancellationToken);
 
-    public IAsyncEnumerable<OutboxMailRequest> ReadAllAsync(CancellationToken cancellationToken = default)
+    public IAsyncEnumerable<Guid> ReadAllAsync(CancellationToken cancellationToken = default)
         => _channel.Reader.ReadAllAsync(cancellationToken);
-    
 
     public void Complete() => _channel.Writer.TryComplete();
-
-    public sealed class OutboxMailRequest
-    {
-        public OutboxMailRequest(Guid uniqueId)
-        {
-            Id = uniqueId;
-        }
-        
-        public Guid Id { get; }
-    }
 }
-

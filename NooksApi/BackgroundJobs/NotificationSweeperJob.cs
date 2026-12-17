@@ -2,28 +2,24 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using NooksApi.Data;
 using NooksApi.Data.Enums;
-using NooksApi.Dtos.Emails;
 using NooksApi.Options;
-using NooksApi.Services;
+using NooksApi.Services.Email;
 
 namespace NooksApi.BackgroundJobs;
 
 public sealed class NotificationSweeperJob : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
-    private readonly IDbContextFactory<NooksDbContext> _dbContextFactory;
     private readonly NotificationSweeperSettings _emailSettings;
     private readonly ILogger<NotificationSweeperJob> _logger;
 
     public NotificationSweeperJob(
         IServiceScopeFactory scopeFactory,
-        IDbContextFactory<NooksDbContext> dbContextFactory,
         IOptions<NotificationSweeperSettings> emailSettings,
         ILogger<NotificationSweeperJob> logger
     )
     {
         _scopeFactory = scopeFactory;
-        _dbContextFactory = dbContextFactory;
         _emailSettings = emailSettings.Value;
         _logger = logger;
     }
@@ -61,47 +57,24 @@ public sealed class NotificationSweeperJob : BackgroundService
 
     private async Task ProcessPendingNotificationsAsync(CancellationToken ct)
     {
-        await using var dbContext = await _dbContextFactory.CreateDbContextAsync(ct);
+        using var scope = _scopeFactory.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<NooksDbContext>();
+        var notificationService = scope.ServiceProvider.GetRequiredService<NotificationService>();
+
+        var now = DateTime.UtcNow;
+        var queueGracePeriod = now.AddMinutes(-1);
 
         var notifications = await dbContext.Notifications
-            .Where(n => n.Status == NotificationStatus.Pending)
+            .Where(n => n.Status == NotificationStatus.Pending
+                        && n.CreatedAt <= queueGracePeriod
+                        && (n.NextAttemptAt == null || n.NextAttemptAt <= now))
             .OrderBy(n => n.CreatedAt)
             .Take(_emailSettings.BatchSize)
             .ToListAsync(ct);
 
-        if (notifications.Count == 0)
-        {
-            return;
-        }
-
-        using var scope = _scopeFactory.CreateScope();
-        var emailService = scope.ServiceProvider.GetRequiredService<ResendEmailService>();
-
         foreach (var notification in notifications)
         {
-            try
-            {
-                await emailService.SendEmailAsync(new SendEmailDto()
-                {
-                    Name = notification.RecipientName,
-                    Email = notification.RecipientEmail,
-                    Subject = notification.Subject,
-                    Message = notification.Message,
-                    Format = notification.Format
-                }, ct);
-
-                notification.MarkAsSent();
-            }
-            catch (Exception exception)
-            {
-                notification.MarkAsFailed(exception.Message);
-                _logger.LogError(exception,
-                    "Failed to send notification {NotificationUniqueId} to {Email}",
-                    notification.UniqueId, notification.RecipientEmail);
-            }
+            await notificationService.DispatchAsync(notification, ct);
         }
-
-        dbContext.Notifications.UpdateRange(notifications);
-        await dbContext.SaveChangesAsync(ct);
     }
 }

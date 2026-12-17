@@ -82,7 +82,6 @@ builder.Services.AddAuthorization();
 builder.Services.AddOptions();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
-builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
 

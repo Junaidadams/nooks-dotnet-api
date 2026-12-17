@@ -1,15 +1,20 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace NooksApi.Handlers;
 
 public class ApiExceptionHandler : IExceptionHandler
 {
+    private readonly IProblemDetailsService _problemDetailsService;
+    private readonly IHostEnvironment _environment;
     private readonly ILogger<ApiExceptionHandler> _logger;
 
-    public ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
+    public ApiExceptionHandler(
+        IProblemDetailsService problemDetailsService,
+        IHostEnvironment environment,
+        ILogger<ApiExceptionHandler> logger)
     {
+        _problemDetailsService = problemDetailsService;
+        _environment = environment;
         _logger = logger;
     }
 
@@ -21,17 +26,17 @@ public class ApiExceptionHandler : IExceptionHandler
         _logger.LogError(exception, "Unhandled exception");
 
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
-        httpContext.Response.ContentType = "application/problem+json";
 
-        var problem = new
+        return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
-            type = "https://tools.ietf.org/html/rfc7231#section-6.6.1",
-            title = "An error occurred while processing your request.",
-            status = StatusCodes.Status500InternalServerError,
-            detail = exception.Message
-        };
-
-        await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
-        return true;
+            HttpContext = httpContext,
+            Exception = exception,
+            ProblemDetails =
+            {
+                Status = StatusCodes.Status500InternalServerError,
+                Title = "An error occurred while processing your request.",
+                Detail = _environment.IsDevelopment() ? exception.Message : null
+            }
+        });
     }
 }

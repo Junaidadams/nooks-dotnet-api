@@ -13,7 +13,7 @@ public class ListingService
         _dbContext = dbContext;
     }
 
-    public async Task<List<ListingShortDto>> GetAllListings(CancellationToken cancellationToken = default)
+    public async Task<List<ListingShortDto>> GetAllListingsAsync(CancellationToken cancellationToken = default)
     {
         var listings = await _dbContext.Listings
             .AsNoTracking()
@@ -22,5 +22,16 @@ public class ListingService
             .ToListAsync(cancellationToken);
 
         return listings;
+    }
+    
+    public async Task<ListingLongDto?> GetListingByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings
+            .AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(ListingLongDto.QueryProjection)
+            .FirstOrDefaultAsync(cancellationToken);
+        
+        return listing;
     }
 }

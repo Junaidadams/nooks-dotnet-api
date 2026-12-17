@@ -9,7 +9,7 @@ public sealed class GetAllListingsEndpoint : IEndpoint
     {
         endpoint.MapGet("/listings",
                 async (ListingService service, CancellationToken cancellationToken)
-                    => Results.Ok(await service.GetAllListings(cancellationToken)))
+                    => Results.Ok(await service.GetAllListingsAsync(cancellationToken)))
             .WithName("GetAllListings")
             .WithTags("Listings")
             .Produces<List<ListingShortDto>>();

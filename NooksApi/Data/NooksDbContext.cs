@@ -20,7 +20,7 @@ public class NooksDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<ListingClaim> ListingClaims => Set<ListingClaim>();
-    public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
+    public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)

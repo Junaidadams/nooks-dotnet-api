@@ -8,7 +8,9 @@ using NooksApi.Data.Entities;
 using NooksApi.Endpoints.Listings;
 using NooksApi.Extensions;
 using NooksApi.Handlers;
+using NooksApi.Options;
 using NooksApi.Services;
+using Resend;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,7 +33,20 @@ builder.Services.AddDbContext<NooksDbContext>(options =>
         npgsqlOptions => npgsqlOptions.UseNetTopologySuite());
     options.UseSnakeCaseNamingConvention();
 });
+
+builder.Services.AddHostedService<MailProcessorService>();
 builder.Services.AddScoped<ListingService>();
+
+builder.Services.AddHttpClient<ResendClient>();
+builder.Services.AddTransient<IResend, ResendClient>();
+builder.Services.AddScoped<ResendEmailService>();
+
+var resendSettings = builder.Configuration.TryGetSection<ResendSettings>();
+builder.Services.Configure<ResendClientOptions>(o =>
+{
+    o.ApiToken = resendSettings.ApiKey;
+    o.ThrowExceptions = true;
+});
 
 builder.Services.AddIdentity<AppUser, IdentityRole<Guid>>(options =>
 {

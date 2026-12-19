@@ -7,7 +7,9 @@ public static class CertifierSeeder
 {
     public static async Task SeedAsync(NooksDbContext dbContext, CancellationToken cancellationToken = default)
     {
-        if (await dbContext.Certifiers.AnyAsync(cancellationToken))
+        var certifiersExist = await dbContext.Certifiers.AnyAsync(cancellationToken);
+
+        if (certifiersExist)
         {
             return;
         }

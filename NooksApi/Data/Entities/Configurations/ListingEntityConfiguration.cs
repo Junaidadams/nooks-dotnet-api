@@ -13,7 +13,14 @@ public class ListingEntityConfiguration : IEntityTypeConfiguration<Listing>
 
         builder.HasIndex(x => x.HalaalStatus);
 
-        builder.Property(x => x.Location).HasColumnType("geography(Point,4326)");
+        builder.Property(x => x.Location)
+            .HasColumnType("geography(Point,4326)")
+            .IsRequired();
+
+        builder.Property<uint>("xmin")
+            .HasColumnType("xid")
+            .ValueGeneratedOnAddOrUpdate()
+            .IsConcurrencyToken();
 
         builder.HasIndex(x => x.Location).HasMethod("gist");
 

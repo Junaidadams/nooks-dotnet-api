@@ -7,6 +7,8 @@ public class ReviewEntityConfiguration : IEntityTypeConfiguration<Review>
 {
     public void Configure(EntityTypeBuilder<Review> builder)
     {
+        builder.ToTable(t => t.HasCheckConstraint("ck_reviews_rating_range", "rating BETWEEN 1 AND 5"));
+
         builder.HasIndex(x => new { x.ListingId, x.UserId }).IsUnique();
 
         builder.HasOne(x => x.Listing)

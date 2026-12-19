@@ -11,14 +11,14 @@ public class Listing : BaseEntity
     public ListingCategory Category { get; set; }
     public string? AddressLine { get; set; }
     public string? Suburb { get; set; }
-    public Point? Location { get; set; }
+    public Point Location { get; set; } = null!;
     public string? Phone { get; set; }
     public string? Email { get; set; }
     public string? Website { get; set; }
     public ListingStatus Status { get; set; } = ListingStatus.Pending;
     public HalaalStatus HalaalStatus { get; set; } = HalaalStatus.NotCertified;
     public int? CertifierId { get; set; }
-    public DateTime? CertificateExpiresOn { get; set; }
+    public DateOnly? CertificateExpiresOn { get; set; }
     public string? HalaalNote { get; set; }
     public DateTime? LastVerifiedAt { get; set; }
     public Guid? LastVerifiedById { get; set; }

@@ -1,11 +1,14 @@
 using System.Text.Json.Serialization;
 using FluentValidation;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NooksApi.BackgroundJobs;
 using NooksApi.Constants;
 using NooksApi.Data;
 using NooksApi.Data.Entities;
+using NooksApi.Data.Interceptors;
+using NooksApi.Data.Seeders;
 using NooksApi.Endpoints.Listings;
 using NooksApi.Extensions;
 using NooksApi.Handlers;
@@ -20,21 +23,25 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddApiLogging();
 
+var corsSettings = builder.Configuration.TryGetSection<CorsSettings>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(ConfigurationConstants.CorsPolicy, policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:5102", "https://www.nooks.co.za")
+        policy.WithOrigins(corsSettings.AllowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
 
-builder.Services.AddDbContext<NooksDbContext>(options =>
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<UpdatedAtInterceptor>();
+builder.Services.AddDbContext<NooksDbContext>((serviceProvider, options) =>
 {
     options.UseNpgsql(builder.Configuration.GetConnectionString(ConfigurationConstants.DefaultConnectionString),
         npgsqlOptions => npgsqlOptions.UseNetTopologySuite());
     options.UseSnakeCaseNamingConvention();
+    options.AddInterceptors(serviceProvider.GetRequiredService<UpdatedAtInterceptor>());
 });
 
 builder.Services.Configure<NotificationSweeperSettings>(
@@ -75,6 +82,18 @@ builder.Services.ConfigureApplicationCookie(options =>
         : CookieSecurePolicy.Always;
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromDays(7);
+
+    options.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
 });
 
 builder.Services.AddAuthorization();
@@ -89,25 +108,29 @@ builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.C
 
 builder.Services.AddApiRateLimiting();
 builder.Services.AddApiOpenApi();
-builder.Services.AddHealthChecks();
+builder.Services.AddApiForwardedHeaders();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<NooksDbContext>(tags: [HealthCheckConstants.Ready]);
 
 var app = builder.Build();
 
-if (Environment.GetEnvironmentVariable("NOOKS_SKIP_MIGRATIONS") != "true")
+if (!app.Configuration.GetValue<bool>("NOOKS_SKIP_MIGRATIONS"))
 {
     using (var scope = app.Services.CreateScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<NooksDbContext>();
         db.Database.Migrate();
+        await CertifierSeeder.SeedAsync(db);
     }
 }
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
+app.UseSerilogRequestLogging();
 app.UseCors(ConfigurationConstants.CorsPolicy);
 app.UseAuthentication();
-app.UseAuthorization();
-app.UseSerilogRequestLogging();
 app.UseRateLimiter();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
@@ -118,8 +141,8 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.MapHealthChecks("/health/live");
-app.MapHealthChecks("/health/ready");
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(HealthCheckConstants.Ready) });
 app.MapListings();
 
 app.Run();

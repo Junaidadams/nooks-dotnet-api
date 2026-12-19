@@ -15,8 +15,8 @@ public sealed record ListingLongDto
     public required ListingCategory Category { get; init; }
     public string? AddressLine { get; init; }
     public string? Suburb { get; init; }
-    public double? Latitude { get; init; }
-    public double? Longitude { get; init; }
+    public required double Latitude { get; init; }
+    public required double Longitude { get; init; }
     public string? Phone { get; init; }
     public string? Email { get; init; }
     public string? Website { get; init; }
@@ -25,7 +25,7 @@ public sealed record ListingLongDto
     public int? CertifierId { get; init; }
     public string? CertifierName { get; init; }
     public string? CertifierShortName { get; init; }
-    public DateTime? CertificateExpiresOn { get; init; }
+    public DateOnly? CertificateExpiresOn { get; init; }
     public string? HalaalNote { get; init; }
     public DateTime? LastVerifiedAt { get; init; }
     public Guid? LastVerifiedById { get; init; }
@@ -48,8 +48,8 @@ public sealed record ListingLongDto
             Category = x.Category,
             AddressLine = x.AddressLine,
             Suburb = x.Suburb,
-            Latitude = x.Location != null ? (double?)x.Location.Y : null,
-            Longitude = x.Location != null ? (double?)x.Location.X : null,
+            Latitude = x.Location.Y,
+            Longitude = x.Location.X,
             Phone = x.Phone,
             Email = x.Email,
             Website = x.Website,

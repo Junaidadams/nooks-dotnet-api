@@ -1,4 +1,7 @@
+using System.Security.Claims;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using NooksApi.Constants;
 
 namespace NooksApi.Extensions;
 
@@ -8,14 +11,37 @@ public static class RateLimitingExtensions
     {
         services.AddRateLimiter(options =>
         {
-            options.AddFixedWindowLimiter("Admin", config =>
-            {
-                config.PermitLimit = 100;
-                config.Window = TimeSpan.FromMinutes(1);
-                config.QueueLimit = 0;
-            });
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                CreateFixedWindowPartition(context, permitLimit: 100));
+
+            options.AddPolicy(RateLimitConstants.AuthStrict, context =>
+                CreateFixedWindowPartition(context, permitLimit: 10));
+
+            options.AddPolicy(RateLimitConstants.PublicWrite, context =>
+                CreateFixedWindowPartition(context, permitLimit: 20));
         });
 
         return services;
+    }
+
+    private static RateLimitPartition<string> CreateFixedWindowPartition(HttpContext context, int permitLimit)
+    {
+        return RateLimitPartition.GetFixedWindowLimiter(GetPartitionKey(context), _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = permitLimit,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        });
+    }
+
+    private static string GetPartitionKey(HttpContext context)
+    {
+        var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        return userId is not null
+            ? $"user:{userId}"
+            : $"ip:{context.Connection.RemoteIpAddress}";
     }
 }

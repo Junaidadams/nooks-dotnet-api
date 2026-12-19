@@ -19,7 +19,7 @@ namespace NooksApi.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
@@ -390,8 +390,8 @@ namespace NooksApi.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("category");
 
-                    b.Property<DateTime?>("CertificateExpiresOn")
-                        .HasColumnType("timestamp with time zone")
+                    b.Property<DateOnly?>("CertificateExpiresOn")
+                        .HasColumnType("date")
                         .HasColumnName("certificate_expires_on");
 
                     b.Property<int?>("CertifierId")
@@ -427,6 +427,7 @@ namespace NooksApi.Data.Migrations
                         .HasColumnName("last_verified_by_id");
 
                     b.Property<Point>("Location")
+                        .IsRequired()
                         .HasColumnType("geography(Point,4326)")
                         .HasColumnName("location");
 
@@ -475,6 +476,12 @@ namespace NooksApi.Data.Migrations
                     b.Property<string>("Website")
                         .HasColumnType("text")
                         .HasColumnName("website");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id")
                         .HasName("pk_listings");
@@ -878,7 +885,10 @@ namespace NooksApi.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_reviews_listing_id_user_id");
 
-                    b.ToTable("reviews", (string)null);
+                    b.ToTable("reviews", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_reviews_rating_range", "rating BETWEEN 1 AND 5");
+                        });
                 });
 
             modelBuilder.Entity("NooksApi.Data.Entities.SavedListing", b =>

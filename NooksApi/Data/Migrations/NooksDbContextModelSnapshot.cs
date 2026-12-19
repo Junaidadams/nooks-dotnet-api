@@ -371,6 +371,37 @@ namespace NooksApi.Data.Migrations
                     b.ToTable("certifiers", (string)null);
                 });
 
+            modelBuilder.Entity("NooksApi.Data.Entities.GeocodeCacheEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CacheKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("cache_key");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ResponseJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("response_json");
+
+                    b.HasKey("Id")
+                        .HasName("pk_geocode_cache_entries");
+
+                    b.HasIndex("CacheKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_geocode_cache_entries_cache_key");
+
+                    b.ToTable("geocode_cache_entries", (string)null);
+                });
+
             modelBuilder.Entity("NooksApi.Data.Entities.Listing", b =>
                 {
                     b.Property<Guid>("Id")

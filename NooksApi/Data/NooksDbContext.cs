@@ -22,6 +22,7 @@ public class NooksDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
     public DbSet<ListingClaim> ListingClaims => Set<ListingClaim>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+    public DbSet<GeocodeCacheEntry> GeocodeCacheEntries => Set<GeocodeCacheEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -9,6 +9,7 @@ using NooksApi.Data;
 using NooksApi.Data.Entities;
 using NooksApi.Data.Interceptors;
 using NooksApi.Data.Seeders;
+using NooksApi.Endpoints.Geocoding;
 using NooksApi.Endpoints.Listings;
 using NooksApi.Extensions;
 using NooksApi.Handlers;
@@ -16,6 +17,7 @@ using NooksApi.Options;
 using NooksApi.Queues;
 using NooksApi.Services;
 using NooksApi.Services.Email;
+using NooksApi.Services.Geocoding;
 using Resend;
 using Serilog;
 
@@ -44,6 +46,17 @@ builder.Services.AddDbContext<NooksDbContext>((serviceProvider, options) =>
     options.AddInterceptors(serviceProvider.GetRequiredService<UpdatedAtInterceptor>());
 });
 
+var nominatimSettings = builder.Configuration.TryGetSection<NominatimSettings>();
+builder.Services.Configure<NominatimSettings>(builder.Configuration.GetSection(nameof(NominatimSettings)));
+builder.Services.AddSingleton<NominatimThrottle>();
+builder.Services.AddHttpClient<NominatimClient>(client =>
+{
+    client.BaseAddress = new Uri(nominatimSettings.BaseUrl);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd(nominatimSettings.UserAgent);
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+builder.Services.AddScoped<GeocodingService>();
+
 builder.Services.Configure<NotificationSweeperSettings>(
     builder.Configuration.GetSection(nameof(NotificationSweeperSettings)));
 
@@ -53,7 +66,6 @@ builder.Services.AddHostedService<NotificationSweeperJob>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ListingService>();
 builder.Services.AddScoped<SlugService>();
-builder.Services.AddSingleton<OpeningHoursService>();
 
 builder.Services.AddHttpClient<ResendClient>();
 builder.Services.AddTransient<IResend, ResendClient>();
@@ -151,5 +163,6 @@ if (app.Environment.IsDevelopment())
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(HealthCheckConstants.Ready) });
 app.MapListings();
+app.MapGeocoding();
 
 app.Run();

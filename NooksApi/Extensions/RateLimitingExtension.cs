@@ -21,6 +21,9 @@ public static class RateLimitingExtensions
 
             options.AddPolicy(RateLimitConstants.PublicWrite, context =>
                 CreateFixedWindowPartition(context, permitLimit: 20));
+
+            options.AddPolicy(RateLimitConstants.Geocode, context =>
+                CreateFixedWindowPartition(context, permitLimit: 20));
         });
 
         return services;

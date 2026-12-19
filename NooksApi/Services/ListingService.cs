@@ -16,12 +16,12 @@ public class ListingService
         NtsGeometryServices.Instance.CreateGeometryFactory(LocationConstants.Wgs84Srid);
 
     private readonly NooksDbContext _dbContext;
-    private readonly OpeningHoursService _openingHoursService;
+    private readonly TimeProvider _timeProvider;
 
-    public ListingService(NooksDbContext dbContext, OpeningHoursService openingHoursService)
+    public ListingService(NooksDbContext dbContext, TimeProvider timeProvider)
     {
         _dbContext = dbContext;
-        _openingHoursService = openingHoursService;
+        _timeProvider = timeProvider;
     }
 
     public async Task<List<ListingShortDto>> GetAllListingsAsync(CancellationToken cancellationToken = default)
@@ -40,7 +40,7 @@ public class ListingService
         var listing = await _dbContext.Listings
             .AsNoTracking()
             .Where(x => x.Id == id)
-            .Select(ListingLongDto.QueryProjection(_openingHoursService.GetCurrentMoment()))
+            .Select(ListingLongDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider)))
             .FirstOrDefaultAsync(cancellationToken);
         
         return listing;
@@ -51,7 +51,7 @@ public class ListingService
         var listing = await _dbContext.Listings
             .AsNoTracking()
             .Where(x => x.Slug == slug && x.Active && x.Status == ListingStatus.Approved)
-            .Select(ListingLongDto.QueryProjection(_openingHoursService.GetCurrentMoment()))
+            .Select(ListingLongDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider)))
             .FirstOrDefaultAsync(cancellationToken);
 
         return listing;
@@ -64,7 +64,7 @@ public class ListingService
         var origin = GeometryFactory.CreatePoint(new Coordinate(query.Longitude, query.Latitude));
         var radiusMeters = query.RadiusKm * 1000;
 
-        var moment = _openingHoursService.GetCurrentMoment();
+        var moment = OpeningHoursHelper.GetCurrentMoment(_timeProvider);
 
         var listings = FilterPublicListings(query.Category, query.CertifierIds, query.IncludeNotCertified)
             .Where(x => x.Location.IsWithinDistance(origin, radiusMeters));

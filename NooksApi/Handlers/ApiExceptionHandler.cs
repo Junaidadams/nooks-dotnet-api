@@ -40,6 +40,24 @@ public class ApiExceptionHandler : IExceptionHandler
             });
         }
 
+        if (exception is HttpRequestException)
+        {
+            _logger.LogWarning(exception, "Upstream request failed");
+
+            httpContext.Response.StatusCode = StatusCodes.Status502BadGateway;
+
+            return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+            {
+                HttpContext = httpContext,
+                Exception = exception,
+                ProblemDetails =
+                {
+                    Status = StatusCodes.Status502BadGateway,
+                    Title = "An upstream service is unavailable."
+                }
+            });
+        }
+
         _logger.LogError(exception, "Unhandled exception");
 
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;

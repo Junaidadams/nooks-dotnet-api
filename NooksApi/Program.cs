@@ -52,6 +52,7 @@ builder.Services.AddHostedService<MailProcessorService>();
 builder.Services.AddHostedService<NotificationSweeperJob>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ListingService>();
+builder.Services.AddScoped<SlugService>();
 
 builder.Services.AddHttpClient<ResendClient>();
 builder.Services.AddTransient<IResend, ResendClient>();
@@ -121,6 +122,11 @@ if (!app.Configuration.GetValue<bool>("NOOKS_SKIP_MIGRATIONS"))
         var db = scope.ServiceProvider.GetRequiredService<NooksDbContext>();
         db.Database.Migrate();
         await CertifierSeeder.SeedAsync(db);
+
+        if (app.Environment.IsDevelopment())
+        {
+            await ListingSeeder.SeedAsync(db);
+        }
     }
 }
 

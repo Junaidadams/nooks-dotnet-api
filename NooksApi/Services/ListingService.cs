@@ -1,11 +1,20 @@
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite;
+using NetTopologySuite.Geometries;
+using NooksApi.Constants;
 using NooksApi.Data;
+using NooksApi.Data.Entities;
+using NooksApi.Data.Enums;
+using NooksApi.Dtos.Common;
 using NooksApi.Dtos.Listings;
 
 namespace NooksApi.Services;
 
 public class ListingService
 {
+    private static readonly GeometryFactory GeometryFactory =
+        NtsGeometryServices.Instance.CreateGeometryFactory(LocationConstants.Wgs84Srid);
+
     private readonly NooksDbContext _dbContext;
 
     public ListingService(NooksDbContext dbContext)
@@ -34,4 +43,101 @@ public class ListingService
         
         return listing;
     }
+
+    public async Task<ListingLongDto?> GetListingBySlugAsync(string slug, CancellationToken cancellationToken = default)
+    {
+        var listing = await _dbContext.Listings
+            .AsNoTracking()
+            .Where(x => x.Slug == slug && x.Active && x.Status == ListingStatus.Approved)
+            .Select(ListingLongDto.QueryProjection)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return listing;
+    }
+
+    public async Task<PagedResultDto<ListingNearbyDto>> GetNearbyListingsAsync(
+        NearbyListingsQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        var origin = GeometryFactory.CreatePoint(new Coordinate(query.Longitude, query.Latitude));
+        var radiusMeters = query.RadiusKm * 1000;
+
+        var listings = FilterPublicListings(query.Category, query.CertifierIds, query.IncludeNotCertified)
+            .Where(x => x.Location.IsWithinDistance(origin, radiusMeters));
+
+        var totalCount = await listings.CountAsync(cancellationToken);
+
+        var items = await listings
+            .OrderBy(x => x.Location.Distance(origin))
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .Select(ListingNearbyDto.QueryProjection(origin))
+            .ToListAsync(cancellationToken);
+
+        return new PagedResultDto<ListingNearbyDto>
+        {
+            Items = items,
+            Page = query.Page,
+            PageSize = query.PageSize,
+            TotalCount = totalCount
+        };
+    }
+
+    public async Task<PagedResultDto<ListingShortDto>> SearchListingsAsync(
+        SearchListingsQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        var pattern = $"%{EscapeLikePattern(query.Q.Trim())}%";
+
+        var listings = FilterPublicListings(query.Category, query.CertifierIds, query.IncludeNotCertified)
+            .Where(x => EF.Functions.ILike(x.Name, pattern)
+                        || (x.Suburb != null && EF.Functions.ILike(x.Suburb, pattern)));
+
+        var totalCount = await listings.CountAsync(cancellationToken);
+
+        var items = await listings
+            .OrderBy(x => x.Name)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .Select(ListingShortDto.QueryProjection)
+            .ToListAsync(cancellationToken);
+
+        return new PagedResultDto<ListingShortDto>
+        {
+            Items = items,
+            Page = query.Page,
+            PageSize = query.PageSize,
+            TotalCount = totalCount
+        };
+    }
+
+    private IQueryable<Listing> FilterPublicListings(
+        ListingCategory? category,
+        int[]? certifierIds,
+        bool includeNotCertified)
+    {
+        var listings = _dbContext.Listings
+            .AsNoTracking()
+            .Where(x => x.Active && x.Status == ListingStatus.Approved);
+
+        if (!includeNotCertified)
+        {
+            listings = listings.Where(x => x.HalaalStatus == HalaalStatus.Certified);
+        }
+
+        if (category.HasValue)
+        {
+            listings = listings.Where(x => x.Category == category.Value);
+        }
+
+        if (certifierIds is { Length: > 0 })
+        {
+            listings = listings.Where(x => x.CertifierId != null && certifierIds.Contains(x.CertifierId.Value));
+        }
+
+        return listings;
+    }
+
+    private static string EscapeLikePattern(string value)
+        => value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 }

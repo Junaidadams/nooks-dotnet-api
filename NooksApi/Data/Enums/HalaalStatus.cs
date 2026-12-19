@@ -2,6 +2,6 @@ namespace NooksApi.Data.Enums;
 
 public enum HalaalStatus
 {
-    Certified,
-    NotCertified
+    Certified = 0,
+    NotCertified = 1
 }

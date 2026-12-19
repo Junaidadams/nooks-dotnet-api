@@ -2,6 +2,6 @@ namespace NooksApi.Data.Enums;
 
 public enum ReviewStatus
 {
-    Published,
-    Hidden
+    Published = 0,
+    Hidden = 1
 }

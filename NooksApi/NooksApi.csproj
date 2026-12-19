@@ -30,6 +30,12 @@
     </ItemGroup>
 
     <ItemGroup>
+      <None Update="Data\Seeders\listings.seed.json">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
+    <ItemGroup>
       <Content Include="..\.dockerignore">
         <Link>.dockerignore</Link>
       </Content>

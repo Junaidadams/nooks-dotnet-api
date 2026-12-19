@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using NooksApi.Constants;
 
 namespace NooksApi.Data.Entities.Configurations;
 
@@ -14,7 +15,7 @@ public class ListingEntityConfiguration : IEntityTypeConfiguration<Listing>
         builder.HasIndex(x => x.HalaalStatus);
 
         builder.Property(x => x.Location)
-            .HasColumnType("geography(Point,4326)")
+            .HasColumnType($"geography(Point,{LocationConstants.Wgs84Srid})")
             .IsRequired();
 
         builder.Property<uint>("xmin")

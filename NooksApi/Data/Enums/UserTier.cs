@@ -2,6 +2,6 @@ namespace NooksApi.Data.Enums;
 
 public enum UserTier
 {
-    Free,
-    Premium
+    Free = 0,
+    Premium = 1
 }

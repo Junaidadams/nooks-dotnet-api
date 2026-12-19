@@ -23,6 +23,23 @@ public class ApiExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
+        if (exception is BadHttpRequestException badRequestException)
+        {
+            httpContext.Response.StatusCode = badRequestException.StatusCode;
+
+            return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+            {
+                HttpContext = httpContext,
+                Exception = exception,
+                ProblemDetails =
+                {
+                    Status = badRequestException.StatusCode,
+                    Title = "The request could not be processed.",
+                    Detail = badRequestException.Message
+                }
+            });
+        }
+
         _logger.LogError(exception, "Unhandled exception");
 
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;

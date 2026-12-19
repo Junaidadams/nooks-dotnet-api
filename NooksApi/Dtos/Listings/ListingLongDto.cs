@@ -1,4 +1,6 @@
 using System.Linq.Expressions;
+using System.Text.Json.Serialization;
+using NetTopologySuite.Geometries;
 using NooksApi.Data.Entities;
 using NooksApi.Data.Enums;
 using NooksApi.Dtos.ListingPhotos;
@@ -15,8 +17,10 @@ public sealed record ListingLongDto
     public required ListingCategory Category { get; init; }
     public string? AddressLine { get; init; }
     public string? Suburb { get; init; }
-    public required double Latitude { get; init; }
-    public required double Longitude { get; init; }
+    [JsonIgnore]
+    public Point Location { get; init; } = null!;
+    public double Latitude => Location.Y;
+    public double Longitude => Location.X;
     public string? Phone { get; init; }
     public string? Email { get; init; }
     public string? Website { get; init; }
@@ -48,8 +52,7 @@ public sealed record ListingLongDto
             Category = x.Category,
             AddressLine = x.AddressLine,
             Suburb = x.Suburb,
-            Latitude = x.Location.Y,
-            Longitude = x.Location.X,
+            Location = x.Location,
             Phone = x.Phone,
             Email = x.Email,
             Website = x.Website,

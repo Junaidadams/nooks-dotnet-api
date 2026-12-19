@@ -5,6 +5,7 @@ using NooksApi.Data.Entities;
 using NooksApi.Data.Enums;
 using NooksApi.Dtos.ListingPhotos;
 using NooksApi.Dtos.OpeningPeriods;
+using NooksApi.Services;
 
 namespace NooksApi.Dtos.Listings;
 
@@ -41,9 +42,13 @@ public sealed record ListingLongDto
     public DateTime? UpdatedAt { get; init; }
     public required List<ListingPhotoShortDto> Photos { get; init; }
     public required List<OpeningPeriodShortDto> OpeningPeriods { get; init; }
+    public bool? IsOpenNow { get; init; }
 
-    public static Expression<Func<Listing, ListingLongDto>> QueryProjection => x =>
-        new ListingLongDto
+    public static Expression<Func<Listing, ListingLongDto>> QueryProjection(OpeningMoment moment)
+    {
+        var isOpen = OpeningPeriodExpressions.IsOpenAt(moment);
+
+        return x => new ListingLongDto
         {
             Id = x.Id,
             Slug = x.Slug,
@@ -83,6 +88,10 @@ public sealed record ListingLongDto
                 .OrderBy(o => o.Day)
                 .ThenBy(o => o.OpensAt)
                 .Select(OpeningPeriodShortDto.QueryProjection)
-                .ToList()
+                .ToList(),
+            IsOpenNow = x.OpeningPeriods.Any(o => o.Active)
+                ? (bool?)x.OpeningPeriods.AsQueryable().Any(isOpen)
+                : null
         };
+    }
 }

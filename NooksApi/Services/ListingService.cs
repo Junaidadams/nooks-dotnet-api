@@ -16,10 +16,12 @@ public class ListingService
         NtsGeometryServices.Instance.CreateGeometryFactory(LocationConstants.Wgs84Srid);
 
     private readonly NooksDbContext _dbContext;
+    private readonly OpeningHoursService _openingHoursService;
 
-    public ListingService(NooksDbContext dbContext)
+    public ListingService(NooksDbContext dbContext, OpeningHoursService openingHoursService)
     {
         _dbContext = dbContext;
+        _openingHoursService = openingHoursService;
     }
 
     public async Task<List<ListingShortDto>> GetAllListingsAsync(CancellationToken cancellationToken = default)
@@ -38,7 +40,7 @@ public class ListingService
         var listing = await _dbContext.Listings
             .AsNoTracking()
             .Where(x => x.Id == id)
-            .Select(ListingLongDto.QueryProjection)
+            .Select(ListingLongDto.QueryProjection(_openingHoursService.GetCurrentMoment()))
             .FirstOrDefaultAsync(cancellationToken);
         
         return listing;
@@ -49,7 +51,7 @@ public class ListingService
         var listing = await _dbContext.Listings
             .AsNoTracking()
             .Where(x => x.Slug == slug && x.Active && x.Status == ListingStatus.Approved)
-            .Select(ListingLongDto.QueryProjection)
+            .Select(ListingLongDto.QueryProjection(_openingHoursService.GetCurrentMoment()))
             .FirstOrDefaultAsync(cancellationToken);
 
         return listing;
@@ -62,8 +64,16 @@ public class ListingService
         var origin = GeometryFactory.CreatePoint(new Coordinate(query.Longitude, query.Latitude));
         var radiusMeters = query.RadiusKm * 1000;
 
+        var moment = _openingHoursService.GetCurrentMoment();
+
         var listings = FilterPublicListings(query.Category, query.CertifierIds, query.IncludeNotCertified)
             .Where(x => x.Location.IsWithinDistance(origin, radiusMeters));
+
+        if (query.OpenNow)
+        {
+            var isOpen = OpeningPeriodExpressions.IsOpenAt(moment);
+            listings = listings.Where(x => x.OpeningPeriods.AsQueryable().Any(isOpen));
+        }
 
         var totalCount = await listings.CountAsync(cancellationToken);
 
@@ -71,7 +81,7 @@ public class ListingService
             .OrderBy(x => x.Location.Distance(origin))
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(ListingNearbyDto.QueryProjection(origin))
+            .Select(ListingNearbyDto.QueryProjection(origin, moment))
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<ListingNearbyDto>

@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using NetTopologySuite.Geometries;
 using NooksApi.Data.Entities;
 using NooksApi.Data.Enums;
+using NooksApi.Services;
 
 namespace NooksApi.Dtos.Listings;
 
@@ -22,9 +23,13 @@ public sealed record ListingNearbyDto
     public required int RatingCount { get; init; }
     public required HalaalStatus HalaalStatus { get; init; }
     public string? CertifierShortName { get; init; }
+    public bool? IsOpenNow { get; init; }
 
-    public static Expression<Func<Listing, ListingNearbyDto>> QueryProjection(Point origin) => x =>
-        new ListingNearbyDto
+    public static Expression<Func<Listing, ListingNearbyDto>> QueryProjection(Point origin, OpeningMoment moment)
+    {
+        var isOpen = OpeningPeriodExpressions.IsOpenAt(moment);
+
+        return x => new ListingNearbyDto
         {
             Id = x.Id,
             Slug = x.Slug,
@@ -36,6 +41,10 @@ public sealed record ListingNearbyDto
             RatingAverage = x.RatingAverage,
             RatingCount = x.RatingCount,
             HalaalStatus = x.HalaalStatus,
-            CertifierShortName = x.Certifier != null ? x.Certifier.ShortName : null
+            CertifierShortName = x.Certifier != null ? x.Certifier.ShortName : null,
+            IsOpenNow = x.OpeningPeriods.Any(o => o.Active)
+                ? (bool?)x.OpeningPeriods.AsQueryable().Any(isOpen)
+                : null
         };
+    }
 }

@@ -53,6 +53,7 @@ builder.Services.AddHostedService<NotificationSweeperJob>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ListingService>();
 builder.Services.AddScoped<SlugService>();
+builder.Services.AddSingleton<OpeningHoursService>();
 
 builder.Services.AddHttpClient<ResendClient>();
 builder.Services.AddTransient<IResend, ResendClient>();

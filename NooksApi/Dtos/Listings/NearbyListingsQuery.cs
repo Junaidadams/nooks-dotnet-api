@@ -9,5 +9,6 @@ public sealed record NearbyListingsQuery(
     ListingCategory? Category = null,
     int[]? CertifierIds = null,
     bool IncludeNotCertified = false,
+    bool OpenNow = false,
     int Page = 1,
     int PageSize = 20);

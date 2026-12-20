@@ -3,14 +3,16 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace NooksApi.Data.Entities.Configurations;
 
-public class SavedListingEntityConfiguration : IEntityTypeConfiguration<SavedListing>
+public class ListingLikeEntityConfiguration : IEntityTypeConfiguration<ListingLike>
 {
-    public void Configure(EntityTypeBuilder<SavedListing> builder)
+    public void Configure(EntityTypeBuilder<ListingLike> builder)
     {
         builder.HasKey(x => new { x.UserId, x.ListingId });
 
+        builder.HasIndex(x => new { x.ListingId, x.LikedAt });
+
         builder.HasOne(x => x.Listing)
-            .WithMany()
+            .WithMany(x => x.Likes)
             .HasForeignKey(x => x.ListingId)
             .OnDelete(DeleteBehavior.Cascade);
 

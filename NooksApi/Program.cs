@@ -10,6 +10,7 @@ using NooksApi.Data.Entities;
 using NooksApi.Data.Interceptors;
 using NooksApi.Data.Seeders;
 using NooksApi.Endpoints.Geocoding;
+using NooksApi.Endpoints.Likes;
 using NooksApi.Endpoints.Listings;
 using NooksApi.Extensions;
 using NooksApi.Handlers;
@@ -32,7 +33,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(corsSettings.AllowedOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
@@ -66,6 +68,7 @@ builder.Services.AddHostedService<NotificationSweeperJob>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ListingService>();
 builder.Services.AddScoped<SlugService>();
+builder.Services.AddScoped<ListingLikeService>();
 
 builder.Services.AddHttpClient<ResendClient>();
 builder.Services.AddTransient<IResend, ResendClient>();
@@ -163,6 +166,7 @@ if (app.Environment.IsDevelopment())
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(HealthCheckConstants.Ready) });
 app.MapListings();
+app.MapLikes();
 app.MapGeocoding();
 
 app.Run();

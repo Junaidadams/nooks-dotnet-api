@@ -16,7 +16,7 @@ public class NooksDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
     public DbSet<Certifier> Certifiers => Set<Certifier>();
     public DbSet<OpeningPeriod> OpeningPeriods => Set<OpeningPeriod>();
     public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
-    public DbSet<SavedListing> SavedListings => Set<SavedListing>();
+    public DbSet<ListingLike> ListingLikes => Set<ListingLike>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<ListingClaim> ListingClaims => Set<ListingClaim>();

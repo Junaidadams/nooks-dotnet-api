@@ -23,6 +23,7 @@ public sealed record ListingNearbyDto
     public required int RatingCount { get; init; }
     public required HalaalStatus HalaalStatus { get; init; }
     public string? CertifierShortName { get; init; }
+    public required int LikeCount { get; init; }
     public bool? IsOpenNow { get; init; }
 
     public static Expression<Func<Listing, ListingNearbyDto>> QueryProjection(Point origin, OpeningMoment moment)
@@ -42,6 +43,7 @@ public sealed record ListingNearbyDto
             RatingCount = x.RatingCount,
             HalaalStatus = x.HalaalStatus,
             CertifierShortName = x.Certifier != null ? x.Certifier.ShortName : null,
+            LikeCount = x.Likes.Count,
             IsOpenNow = x.OpeningPeriods.Any(o => o.Active)
                 ? (bool?)x.OpeningPeriods.AsQueryable().Any(isOpen)
                 : null

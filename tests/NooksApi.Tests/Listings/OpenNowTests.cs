@@ -1,12 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using NetTopologySuite;
-using NetTopologySuite.Geometries;
-using NooksApi.Constants;
 using NooksApi.Data;
-using NooksApi.Data.Entities;
 using NooksApi.Data.Enums;
-using NooksApi.Services;
 using NooksApi.Tests.Infrastructure;
 using Xunit;
 
@@ -17,39 +12,11 @@ public class OpenNowTests
 {
     private const string NearbyUrl = "/listings/nearby?latitude=-33.9249&longitude=18.4241&radiusKm=5";
 
-    private static readonly GeometryFactory GeometryFactory =
-        NtsGeometryServices.Instance.CreateGeometryFactory(LocationConstants.Wgs84Srid);
-
     private readonly PostgisContainerFixture _postgres;
 
     public OpenNowTests(PostgisContainerFixture postgres)
     {
         _postgres = postgres;
-    }
-
-    private static Listing CreateListing(string name, params (DayOfWeek Day, string OpensAt, string ClosesAt)[] periods)
-    {
-        var listing = new Listing
-        {
-            Slug = SlugService.Slugify(name),
-            Name = name,
-            Category = ListingCategory.Restaurant,
-            Location = GeometryFactory.CreatePoint(new Coordinate(18.4241, -33.9249)),
-            Status = ListingStatus.Approved,
-            HalaalStatus = HalaalStatus.Certified
-        };
-
-        foreach (var period in periods)
-        {
-            listing.OpeningPeriods.Add(new OpeningPeriod
-            {
-                Day = period.Day,
-                OpensAt = TimeOnly.Parse(period.OpensAt),
-                ClosesAt = TimeOnly.Parse(period.ClosesAt)
-            });
-        }
-
-        return listing;
     }
 
     private async Task<NooksApiFactory> CreateFactoryAsync(DateTimeOffset utcNow)
@@ -60,10 +27,10 @@ public class OpenNowTests
         var dbContext = scope.ServiceProvider.GetRequiredService<NooksDbContext>();
 
         dbContext.Listings.AddRange(
-            CreateListing("Day Cafe", (DayOfWeek.Friday, "09:00", "17:00")),
-            CreateListing("Night Spot", (DayOfWeek.Friday, "18:00", "02:00")),
-            CreateListing("Jumuah Place", (DayOfWeek.Friday, "09:00", "12:30"), (DayOfWeek.Friday, "14:00", "17:00")),
-            CreateListing("No Hours"));
+            TestData.CreateListing("Day Cafe", ListingStatus.Approved, (DayOfWeek.Friday, "09:00", "17:00")),
+            TestData.CreateListing("Night Spot", ListingStatus.Approved, (DayOfWeek.Friday, "18:00", "02:00")),
+            TestData.CreateListing("Jumuah Place", ListingStatus.Approved, (DayOfWeek.Friday, "09:00", "12:30"), (DayOfWeek.Friday, "14:00", "17:00")),
+            TestData.CreateListing("No Hours"));
 
         await dbContext.SaveChangesAsync();
 

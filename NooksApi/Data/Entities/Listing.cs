@@ -33,4 +33,5 @@ public class Listing : BaseEntity
     public ICollection<ListingPhoto> Photos { get; set; } = new List<ListingPhoto>();
     public ICollection<OpeningPeriod> OpeningPeriods { get; set; } = new List<OpeningPeriod>();
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
+    public ICollection<ListingLike> Likes { get; set; } = new List<ListingLike>();
 }

@@ -37,6 +37,7 @@ public sealed record ListingLongDto
     public Guid? SubmittedById { get; init; }
     public required double RatingAverage { get; init; }
     public required int RatingCount { get; init; }
+    public required int LikeCount { get; init; }
     public required bool Active { get; init; }
     public required DateTime CreatedAt { get; init; }
     public DateTime? UpdatedAt { get; init; }
@@ -73,6 +74,7 @@ public sealed record ListingLongDto
             SubmittedById = x.SubmittedById,
             RatingAverage = x.RatingAverage,
             RatingCount = x.RatingCount,
+            LikeCount = x.Likes.Count,
             Active = x.Active,
             CreatedAt = x.CreatedAt,
             UpdatedAt = x.UpdatedAt,

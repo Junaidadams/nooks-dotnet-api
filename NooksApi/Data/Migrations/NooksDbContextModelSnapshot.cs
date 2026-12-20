@@ -224,6 +224,10 @@ namespace NooksApi.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("email_confirmed");
 
+                    b.Property<bool>("LikesAreAnonymous")
+                        .HasColumnType("boolean")
+                        .HasColumnName("likes_are_anonymous");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("lockout_enabled");
@@ -607,6 +611,29 @@ namespace NooksApi.Data.Migrations
                     b.ToTable("listing_claims", (string)null);
                 });
 
+            modelBuilder.Entity("NooksApi.Data.Entities.ListingLike", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("listing_id");
+
+                    b.Property<DateTime>("LikedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("liked_at");
+
+                    b.HasKey("UserId", "ListingId")
+                        .HasName("pk_listing_likes");
+
+                    b.HasIndex("ListingId", "LikedAt")
+                        .HasDatabaseName("ix_listing_likes_listing_id_liked_at");
+
+                    b.ToTable("listing_likes", (string)null);
+                });
+
             modelBuilder.Entity("NooksApi.Data.Entities.ListingPhoto", b =>
                 {
                     b.Property<Guid>("Id")
@@ -922,29 +949,6 @@ namespace NooksApi.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("NooksApi.Data.Entities.SavedListing", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
-                    b.Property<Guid>("ListingId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("listing_id");
-
-                    b.Property<DateTime>("SavedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("saved_at");
-
-                    b.HasKey("UserId", "ListingId")
-                        .HasName("pk_saved_listings");
-
-                    b.HasIndex("ListingId")
-                        .HasDatabaseName("ix_saved_listings_listing_id");
-
-                    b.ToTable("saved_listings", (string)null);
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -1067,6 +1071,27 @@ namespace NooksApi.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("NooksApi.Data.Entities.ListingLike", b =>
+                {
+                    b.HasOne("NooksApi.Data.Entities.Listing", "Listing")
+                        .WithMany("Likes")
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_listing_likes_listings_listing_id");
+
+                    b.HasOne("NooksApi.Data.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_listing_likes_users_user_id");
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("NooksApi.Data.Entities.ListingPhoto", b =>
                 {
                     b.HasOne("NooksApi.Data.Entities.Listing", "Listing")
@@ -1154,29 +1179,10 @@ namespace NooksApi.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("NooksApi.Data.Entities.SavedListing", b =>
-                {
-                    b.HasOne("NooksApi.Data.Entities.Listing", "Listing")
-                        .WithMany()
-                        .HasForeignKey("ListingId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_saved_listings_listings_listing_id");
-
-                    b.HasOne("NooksApi.Data.Entities.AppUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_saved_listings_users_user_id");
-
-                    b.Navigation("Listing");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("NooksApi.Data.Entities.Listing", b =>
                 {
+                    b.Navigation("Likes");
+
                     b.Navigation("OpeningPeriods");
 
                     b.Navigation("Photos");

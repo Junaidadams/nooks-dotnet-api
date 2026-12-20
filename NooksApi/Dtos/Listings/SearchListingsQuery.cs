@@ -1,3 +1,4 @@
+using NooksApi.Constants;
 using NooksApi.Data.Enums;
 
 namespace NooksApi.Dtos.Listings;
@@ -7,5 +8,5 @@ public sealed record SearchListingsQuery(
     ListingCategory? Category = null,
     int[]? CertifierIds = null,
     bool IncludeNotCertified = false,
-    int Page = 1,
-    int PageSize = 20);
+    int Page = PaginationConstants.FirstPage,
+    int PageSize = PaginationConstants.DefaultPageSize);

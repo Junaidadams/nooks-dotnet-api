@@ -16,6 +16,7 @@ public sealed record ListingShortDto
     public required ListingStatus Status { get; init; }
     public required HalaalStatus HalaalStatus { get; init; }
     public string? CertifierShortName { get; init; }
+    public required int LikeCount { get; init; }
 
     public static Expression<Func<Listing, ListingShortDto>> QueryProjection => x =>
         new ListingShortDto
@@ -29,6 +30,7 @@ public sealed record ListingShortDto
             RatingCount = x.RatingCount,
             Status = x.Status,
             HalaalStatus = x.HalaalStatus,
-            CertifierShortName = x.Certifier != null ? x.Certifier.ShortName : null
+            CertifierShortName = x.Certifier != null ? x.Certifier.ShortName : null,
+            LikeCount = x.Likes.Count
         };
 }

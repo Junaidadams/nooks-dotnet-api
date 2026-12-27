@@ -497,6 +497,7 @@ namespace NooksApi.Data.Migrations
                         .HasColumnName("submitted_by_id");
 
                     b.Property<string>("Suburb")
+                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("suburb");
 

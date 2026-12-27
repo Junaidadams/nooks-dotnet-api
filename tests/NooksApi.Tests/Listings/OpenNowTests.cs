@@ -57,10 +57,10 @@ public class OpenNowTests
 
         var flags = await GetOpenFlagsAsync(client, $"{NearbyUrl}&includeNotCertified=true");
 
-        Assert.Equal(true, flags["day-cafe"]);
-        Assert.Equal(false, flags["night-spot"]);
-        Assert.Equal(true, flags["jumuah-place"]);
-        Assert.Null(flags["no-hours"]);
+        Assert.Equal(true, flags["day-cafe-gardens"]);
+        Assert.Equal(false, flags["night-spot-gardens"]);
+        Assert.Equal(true, flags["jumuah-place-gardens"]);
+        Assert.Null(flags["no-hours-gardens"]);
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public class OpenNowTests
 
         var flags = await GetOpenFlagsAsync(client, $"{NearbyUrl}&openNow=true");
 
-        Assert.Equal(["day-cafe", "jumuah-place"], flags.Keys.Order());
+        Assert.Equal(["day-cafe-gardens", "jumuah-place-gardens"], flags.Keys.Order());
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class OpenNowTests
 
         var flags = await GetOpenFlagsAsync(client, $"{NearbyUrl}&openNow=true");
 
-        Assert.Equal(["day-cafe"], flags.Keys);
+        Assert.Equal(["day-cafe-gardens"], flags.Keys);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class OpenNowTests
 
         var flags = await GetOpenFlagsAsync(client, $"{NearbyUrl}&openNow=true");
 
-        Assert.Equal(["night-spot"], flags.Keys);
+        Assert.Equal(["night-spot-gardens"], flags.Keys);
     }
 
     [Fact]
@@ -102,8 +102,8 @@ public class OpenNowTests
         await using var factory = await CreateFactoryAsync(new DateTimeOffset(2026, 12, 18, 8, 0, 0, TimeSpan.Zero));
         using var client = factory.CreateClient();
 
-        using var open = JsonDocument.Parse(await client.GetStringAsync("/listings/day-cafe"));
-        using var unknown = JsonDocument.Parse(await client.GetStringAsync("/listings/no-hours"));
+        using var open = JsonDocument.Parse(await client.GetStringAsync("/listings/day-cafe-gardens"));
+        using var unknown = JsonDocument.Parse(await client.GetStringAsync("/listings/no-hours-gardens"));
 
         Assert.True(open.RootElement.GetProperty("isOpenNow").GetBoolean());
         Assert.Equal(JsonValueKind.Null, unknown.RootElement.GetProperty("isOpenNow").ValueKind);

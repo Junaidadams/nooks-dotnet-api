@@ -10,7 +10,7 @@ public class Listing : BaseEntity
     public string? Description { get; set; }
     public ListingCategory Category { get; set; }
     public string? AddressLine { get; set; }
-    public string? Suburb { get; set; }
+    public string Suburb { get; set; } = string.Empty;
     public Point Location { get; set; } = null!;
     public string? Phone { get; set; }
     public string? Email { get; set; }

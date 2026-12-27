@@ -15,10 +15,12 @@ public class ListingLikeService
     private const string UniqueViolationSqlState = "23505";
 
     private readonly NooksDbContext _dbContext;
+    private readonly TimeProvider _timeProvider;
 
-    public ListingLikeService(NooksDbContext dbContext)
+    public ListingLikeService(NooksDbContext dbContext, TimeProvider timeProvider)
     {
         _dbContext = dbContext;
+        _timeProvider = timeProvider;
     }
 
     public async Task<bool> LikeAsync(Guid userId, string slug, CancellationToken cancellationToken = default)
@@ -119,7 +121,7 @@ public class ListingLikeService
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(x => x.Listing!)
-            .Select(ListingShortDto.QueryProjection)
+            .Select(ListingShortDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider)))
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<ListingShortDto>

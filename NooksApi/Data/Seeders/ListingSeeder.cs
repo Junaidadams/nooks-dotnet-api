@@ -13,6 +13,7 @@ public static class ListingSeeder
 {
     private const string SeedFileName = "listings.seed.json";
     private const string SelfCertified = "Self-Certified";
+    private const string DefaultSuburb = "Cape Town";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -76,27 +77,21 @@ public static class ListingSeeder
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    private static string? GetSuburb(string address)
+    private static string GetSuburb(string address)
     {
         var parts = address.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
-        if (parts.Length < 2 || parts[1] == "Cape Town")
+        if (parts.Length < 2 || parts[1] == DefaultSuburb)
         {
-            return null;
+            return DefaultSuburb;
         }
 
         return parts[1];
     }
 
-    private static string GetUniqueSlug(string name, string? suburb, HashSet<string> usedSlugs)
+    private static string GetUniqueSlug(string name, string suburb, HashSet<string> usedSlugs)
     {
-        var slug = SlugService.Slugify(name);
-
-        if (usedSlugs.Contains(slug) && suburb is not null)
-        {
-            slug = $"{slug}-{SlugService.Slugify(suburb)}";
-        }
-
+        var slug = SlugService.BuildSlug(name, suburb);
         var uniqueSlug = slug;
         var suffix = 2;
 

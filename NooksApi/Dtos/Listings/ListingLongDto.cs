@@ -17,7 +17,7 @@ public sealed record ListingLongDto
     public string? Description { get; init; }
     public required ListingCategory Category { get; init; }
     public string? AddressLine { get; init; }
-    public string? Suburb { get; init; }
+    public required string Suburb { get; init; }
     [JsonIgnore]
     public Point Location { get; init; } = null!;
     public double Latitude => Location.Y;

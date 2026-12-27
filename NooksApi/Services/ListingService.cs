@@ -29,7 +29,7 @@ public class ListingService
         var listings = await _dbContext.Listings
             .AsNoTracking()
             .Where(x => x.Active)
-            .Select(ListingShortDto.QueryProjection)
+            .Select(ListingShortDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider)))
             .ToListAsync(cancellationToken);
 
         return listings;
@@ -57,7 +57,7 @@ public class ListingService
         return listing;
     }
 
-    public async Task<PagedResultDto<ListingNearbyDto>> GetNearbyListingsAsync(
+    public async Task<PagedResultDto<ListingShortDto>> GetNearbyListingsAsync(
         NearbyListingsQuery query,
         CancellationToken cancellationToken = default)
     {
@@ -81,10 +81,10 @@ public class ListingService
             .OrderBy(x => x.Location.Distance(origin))
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(ListingNearbyDto.QueryProjection(origin, moment))
+            .Select(ListingShortDto.QueryProjection(moment, origin))
             .ToListAsync(cancellationToken);
 
-        return new PagedResultDto<ListingNearbyDto>
+        return new PagedResultDto<ListingShortDto>
         {
             Items = items,
             Page = query.Page,
@@ -101,7 +101,7 @@ public class ListingService
 
         var listings = FilterPublicListings(query.Category, query.CertifierIds, query.IncludeNotCertified)
             .Where(x => EF.Functions.ILike(x.Name, pattern)
-                        || (x.Suburb != null && EF.Functions.ILike(x.Suburb, pattern)));
+                        || EF.Functions.ILike(x.Suburb, pattern));
 
         var totalCount = await listings.CountAsync(cancellationToken);
 
@@ -109,7 +109,7 @@ public class ListingService
             .OrderBy(x => x.Name)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(ListingShortDto.QueryProjection)
+            .Select(ListingShortDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider)))
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<ListingShortDto>

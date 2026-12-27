@@ -68,7 +68,7 @@ public class LikeTests
         await using var factory = await CreateFactoryAsync();
         using var client = ClientFor(factory);
 
-        var response = await client.PostAsync("/listings/alpha-grill/like", null);
+        var response = await client.PostAsync("/listings/alpha-grill-gardens/like", null);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -79,9 +79,9 @@ public class LikeTests
         await using var factory = await CreateFactoryAsync();
         using var client = ClientFor(factory, AishaId);
 
-        var first = await client.PostAsync("/listings/alpha-grill/like", null);
-        var second = await client.PostAsync("/listings/alpha-grill/like", null);
-        using var likes = await GetJsonAsync(client, "/listings/alpha-grill/likes");
+        var first = await client.PostAsync("/listings/alpha-grill-gardens/like", null);
+        var second = await client.PostAsync("/listings/alpha-grill-gardens/like", null);
+        using var likes = await GetJsonAsync(client, "/listings/alpha-grill-gardens/likes");
 
         Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
@@ -93,11 +93,11 @@ public class LikeTests
     {
         await using var factory = await CreateFactoryAsync();
         using var client = ClientFor(factory, AishaId);
-        await client.PostAsync("/listings/alpha-grill/like", null);
+        await client.PostAsync("/listings/alpha-grill-gardens/like", null);
 
-        var first = await client.DeleteAsync("/listings/alpha-grill/like");
-        var second = await client.DeleteAsync("/listings/alpha-grill/like");
-        using var likes = await GetJsonAsync(client, "/listings/alpha-grill/likes");
+        var first = await client.DeleteAsync("/listings/alpha-grill-gardens/like");
+        var second = await client.DeleteAsync("/listings/alpha-grill-gardens/like");
+        using var likes = await GetJsonAsync(client, "/listings/alpha-grill-gardens/likes");
 
         Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
@@ -106,7 +106,7 @@ public class LikeTests
 
     [Theory]
     [InlineData("no-such-listing")]
-    [InlineData("pending-place")]
+    [InlineData("pending-place-gardens")]
     public async Task LikingAnUnknownOrUnapprovedListingReturnsNotFound(string slug)
     {
         await using var factory = await CreateFactoryAsync();
@@ -125,11 +125,11 @@ public class LikeTests
         foreach (var userId in new[] { AishaId, YusufId, NoNameId })
         {
             using var client = ClientFor(factory, userId);
-            await client.PostAsync("/listings/alpha-grill/like", null);
+            await client.PostAsync("/listings/alpha-grill-gardens/like", null);
         }
 
         using var anonymousClient = ClientFor(factory);
-        using var likes = await GetJsonAsync(anonymousClient, "/listings/alpha-grill/likes");
+        using var likes = await GetJsonAsync(anonymousClient, "/listings/alpha-grill-gardens/likes");
 
         Assert.Equal(3, likes.RootElement.GetProperty("likeCount").GetInt32());
         Assert.Equal(["Aisha"], likes.RootElement.GetProperty("likers").EnumerateArray().Select(x => x.GetString()));
@@ -140,11 +140,11 @@ public class LikeTests
     {
         await using var factory = await CreateFactoryAsync();
         using var client = ClientFor(factory, AishaId);
-        await client.PostAsync("/listings/alpha-grill/like", null);
+        await client.PostAsync("/listings/alpha-grill-gardens/like", null);
 
         var update = await client.PutAsJsonAsync("/me/likes/settings", new { isAnonymous = true });
         using var settings = await GetJsonAsync(client, "/me/likes/settings");
-        using var likes = await GetJsonAsync(client, "/listings/alpha-grill/likes");
+        using var likes = await GetJsonAsync(client, "/listings/alpha-grill-gardens/likes");
 
         Assert.Equal(HttpStatusCode.NoContent, update.StatusCode);
         Assert.True(settings.RootElement.GetProperty("isAnonymous").GetBoolean());
@@ -172,16 +172,16 @@ public class LikeTests
         await using var factory = await CreateFactoryAsync();
         using var aisha = ClientFor(factory, AishaId);
         using var yusuf = ClientFor(factory, YusufId);
-        await aisha.PostAsync("/listings/alpha-grill/like", null);
-        await aisha.PostAsync("/listings/beta-cafe/like", null);
-        await yusuf.PostAsync("/listings/alpha-grill/like", null);
+        await aisha.PostAsync("/listings/alpha-grill-gardens/like", null);
+        await aisha.PostAsync("/listings/beta-cafe-gardens/like", null);
+        await yusuf.PostAsync("/listings/alpha-grill-gardens/like", null);
 
         using var myLikes = await GetJsonAsync(aisha, "/me/likes");
         using var myIds = await GetJsonAsync(aisha, "/me/likes/ids");
         using var yusufIds = await GetJsonAsync(yusuf, "/me/likes/ids");
 
         Assert.Equal(2, myLikes.RootElement.GetProperty("totalCount").GetInt32());
-        Assert.Equal(["beta-cafe", "alpha-grill"], myLikes.RootElement.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("slug").GetString()));
+        Assert.Equal(["beta-cafe-gardens", "alpha-grill-gardens"], myLikes.RootElement.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("slug").GetString()));
         Assert.Equal(2, myIds.RootElement.GetArrayLength());
         Assert.Equal(1, yusufIds.RootElement.GetArrayLength());
     }
@@ -191,16 +191,16 @@ public class LikeTests
     {
         await using var factory = await CreateFactoryAsync();
         using var client = ClientFor(factory, AishaId);
-        await client.PostAsync("/listings/alpha-grill/like", null);
-        await ClientFor(factory, YusufId).PostAsync("/listings/alpha-grill/like", null);
+        await client.PostAsync("/listings/alpha-grill-gardens/like", null);
+        await ClientFor(factory, YusufId).PostAsync("/listings/alpha-grill-gardens/like", null);
 
-        using var detail = await GetJsonAsync(client, "/listings/alpha-grill");
+        using var detail = await GetJsonAsync(client, "/listings/alpha-grill-gardens");
         using var nearby = await GetJsonAsync(client, NearbyUrl);
         using var search = await GetJsonAsync(client, "/listings/search?q=alpha");
 
         Assert.Equal(2, detail.RootElement.GetProperty("likeCount").GetInt32());
-        Assert.Equal(2, nearby.RootElement.GetProperty("items").EnumerateArray().Single(x => x.GetProperty("slug").GetString() == "alpha-grill").GetProperty("likeCount").GetInt32());
-        Assert.Equal(0, nearby.RootElement.GetProperty("items").EnumerateArray().Single(x => x.GetProperty("slug").GetString() == "beta-cafe").GetProperty("likeCount").GetInt32());
+        Assert.Equal(2, nearby.RootElement.GetProperty("items").EnumerateArray().Single(x => x.GetProperty("slug").GetString() == "alpha-grill-gardens").GetProperty("likeCount").GetInt32());
+        Assert.Equal(0, nearby.RootElement.GetProperty("items").EnumerateArray().Single(x => x.GetProperty("slug").GetString() == "beta-cafe-gardens").GetProperty("likeCount").GetInt32());
         Assert.Equal(2, search.RootElement.GetProperty("items")[0].GetProperty("likeCount").GetInt32());
     }
 }

@@ -40,25 +40,17 @@ public class SlugService
         return slug.Length > 0 ? slug : "listing";
     }
 
-    public async Task<string> GenerateUniqueSlugAsync(string name, string? suburb, CancellationToken cancellationToken = default)
+    public static string BuildSlug(string name, string suburb)
+        => $"{Slugify(name)}-{Slugify(suburb)}";
+
+    public async Task<string> GenerateUniqueSlugAsync(string name, string suburb, CancellationToken cancellationToken = default)
     {
-        var baseSlug = Slugify(name);
+        var baseSlug = BuildSlug(name, suburb);
         var baseSlugExists = await SlugExistsAsync(baseSlug, cancellationToken);
 
         if (!baseSlugExists)
         {
             return baseSlug;
-        }
-
-        if (!string.IsNullOrWhiteSpace(suburb))
-        {
-            var suburbSlug = $"{baseSlug}-{Slugify(suburb)}";
-            var suburbSlugExists = await SlugExistsAsync(suburbSlug, cancellationToken);
-
-            if (!suburbSlugExists)
-            {
-                return suburbSlug;
-            }
         }
 
         var suffix = 2;

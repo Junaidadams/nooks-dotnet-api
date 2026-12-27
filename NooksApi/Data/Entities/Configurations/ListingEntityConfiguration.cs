@@ -10,6 +10,8 @@ public class ListingEntityConfiguration : IEntityTypeConfiguration<Listing>
     {
         builder.HasIndex(x => x.Slug).IsUnique();
 
+        builder.Property(x => x.Suburb).IsRequired();
+
         builder.HasIndex(x => x.Status);
 
         builder.HasIndex(x => x.HalaalStatus);

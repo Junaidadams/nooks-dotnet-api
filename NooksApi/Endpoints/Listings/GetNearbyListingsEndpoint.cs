@@ -15,6 +15,6 @@ public sealed class GetNearbyListingsEndpoint : IEndpoint
             .WithValidation<NearbyListingsQuery>()
             .WithName("GetNearbyListings")
             .WithTags("Listings")
-            .Produces<PagedResultDto<ListingNearbyDto>>();
+            .Produces<PagedResultDto<ListingShortDto>>();
     }
 }

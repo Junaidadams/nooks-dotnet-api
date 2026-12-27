@@ -9,6 +9,8 @@ namespace NooksApi.Tests.Infrastructure;
 
 public static class TestData
 {
+    public const string Suburb = "Gardens";
+
     private static readonly GeometryFactory GeometryFactory =
         NtsGeometryServices.Instance.CreateGeometryFactory(LocationConstants.Wgs84Srid);
 
@@ -19,8 +21,9 @@ public static class TestData
     {
         var listing = new Listing
         {
-            Slug = SlugService.Slugify(name),
+            Slug = SlugService.BuildSlug(name, Suburb),
             Name = name,
+            Suburb = Suburb,
             Category = ListingCategory.Restaurant,
             Location = GeometryFactory.CreatePoint(new Coordinate(18.4241, -33.9249)),
             Status = status,

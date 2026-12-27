@@ -74,6 +74,8 @@ builder.Services.AddHttpClient<ResendClient>();
 builder.Services.AddTransient<IResend, ResendClient>();
 builder.Services.AddScoped<ResendEmailService>();
 
+builder.Services.AddApiStorage(builder.Configuration);
+
 var resendSettings = builder.Configuration.TryGetSection<ResendSettings>();
 builder.Services.Configure<ResendClientOptions>(o =>
 {

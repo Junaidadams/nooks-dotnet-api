@@ -7,6 +7,7 @@ using NooksApi.Data.Entities;
 using NooksApi.Data.Enums;
 using NooksApi.Dtos.Common;
 using NooksApi.Dtos.Listings;
+using NooksApi.Services.Storage;
 
 namespace NooksApi.Services;
 
@@ -17,11 +18,13 @@ public class ListingService
 
     private readonly NooksDbContext _dbContext;
     private readonly TimeProvider _timeProvider;
+    private readonly IStorageService _storage;
 
-    public ListingService(NooksDbContext dbContext, TimeProvider timeProvider)
+    public ListingService(NooksDbContext dbContext, TimeProvider timeProvider, IStorageService storage)
     {
         _dbContext = dbContext;
         _timeProvider = timeProvider;
+        _storage = storage;
     }
 
     public async Task<List<ListingShortDto>> GetAllListingsAsync(CancellationToken cancellationToken = default)
@@ -29,7 +32,7 @@ public class ListingService
         var listings = await _dbContext.Listings
             .AsNoTracking()
             .Where(x => x.Active)
-            .Select(ListingShortDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider)))
+            .Select(ListingShortDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider), _storage.PublicBaseUrl))
             .ToListAsync(cancellationToken);
 
         return listings;
@@ -40,7 +43,7 @@ public class ListingService
         var listing = await _dbContext.Listings
             .AsNoTracking()
             .Where(x => x.Id == id)
-            .Select(ListingLongDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider)))
+            .Select(ListingLongDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider), _storage.PublicBaseUrl))
             .FirstOrDefaultAsync(cancellationToken);
         
         return listing;
@@ -51,7 +54,7 @@ public class ListingService
         var listing = await _dbContext.Listings
             .AsNoTracking()
             .Where(x => x.Slug == slug && x.Active && x.Status == ListingStatus.Approved)
-            .Select(ListingLongDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider)))
+            .Select(ListingLongDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider), _storage.PublicBaseUrl))
             .FirstOrDefaultAsync(cancellationToken);
 
         return listing;
@@ -81,7 +84,7 @@ public class ListingService
             .OrderBy(x => x.Location.Distance(origin))
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(ListingShortDto.QueryProjection(moment, origin))
+            .Select(ListingShortDto.QueryProjection(moment, _storage.PublicBaseUrl, origin))
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<ListingShortDto>
@@ -109,7 +112,7 @@ public class ListingService
             .OrderBy(x => x.Name)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(ListingShortDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider)))
+            .Select(ListingShortDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider), _storage.PublicBaseUrl))
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<ListingShortDto>

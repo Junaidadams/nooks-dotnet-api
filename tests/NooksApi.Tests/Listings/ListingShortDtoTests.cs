@@ -53,8 +53,8 @@ public class ListingShortDtoTests
         Assert.Equal(-33.9249, item.GetProperty("latitude").GetDouble(), 4);
         Assert.Equal(18.4241, item.GetProperty("longitude").GetDouble(), 4);
         Assert.Equal(
-            ["alpha/first.jpg", "alpha/second.jpg"],
-            item.GetProperty("photos").EnumerateArray().Select(x => x.GetProperty("storageKey").GetString()));
+            ["https://img.test/alpha/first.jpg", "https://img.test/alpha/second.jpg"],
+            item.GetProperty("photos").EnumerateArray().Select(x => x.GetProperty("url").GetString()));
     }
 
     [Fact]

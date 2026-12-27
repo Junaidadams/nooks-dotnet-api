@@ -31,6 +31,10 @@ public sealed class NooksApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", _connectionString);
         builder.UseSetting("ResendSettings:ApiKey", "test-api-key");
+        builder.UseSetting("StorageSettings:AccountId", "test-account");
+        builder.UseSetting("StorageSettings:AccessKeyId", "test-access-key");
+        builder.UseSetting("StorageSettings:SecretAccessKey", "test-secret-key");
+        builder.UseSetting("StorageSettings:PublicBaseUrl", "https://img.test");
         builder.UseSetting("NOOKS_SKIP_MIGRATIONS", _skipMigrations.ToString());
         builder.UseSetting("NominatimSettings:MinimumRequestIntervalMilliseconds", "0");
 

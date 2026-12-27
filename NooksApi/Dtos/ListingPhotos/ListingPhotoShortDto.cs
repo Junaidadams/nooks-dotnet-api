@@ -6,14 +6,14 @@ namespace NooksApi.Dtos.ListingPhotos;
 public sealed record ListingPhotoShortDto
 {
     public required Guid Id { get; init; }
-    public required string StorageKey { get; init; }
+    public required string Url { get; init; }
     public required int SortOrder { get; init; }
 
-    public static Expression<Func<ListingPhoto, ListingPhotoShortDto>> QueryProjection => x =>
+    public static Expression<Func<ListingPhoto, ListingPhotoShortDto>> QueryProjection(string publicBaseUrl) => x =>
         new ListingPhotoShortDto
         {
             Id = x.Id,
-            StorageKey = x.StorageKey,
+            Url = publicBaseUrl + x.StorageKey,
             SortOrder = x.SortOrder
         };
 }

@@ -29,7 +29,7 @@ public sealed record ListingShortDto
     public bool? IsOpenNow { get; init; }
     public required List<ListingPhotoShortDto> Photos { get; init; }
 
-    public static Expression<Func<Listing, ListingShortDto>> QueryProjection(OpeningMoment moment, Point? origin = null)
+    public static Expression<Func<Listing, ListingShortDto>> QueryProjection(OpeningMoment moment, string publicBaseUrl, Point? origin = null)
     {
         var isOpen = OpeningPeriodExpressions.IsOpenAt(moment);
 
@@ -55,7 +55,7 @@ public sealed record ListingShortDto
                 .AsQueryable()
                 .Where(p => p.Active)
                 .OrderBy(p => p.SortOrder)
-                .Select(ListingPhotoShortDto.QueryProjection)
+                .Select(ListingPhotoShortDto.QueryProjection(publicBaseUrl))
                 .ToList()
         };
     }

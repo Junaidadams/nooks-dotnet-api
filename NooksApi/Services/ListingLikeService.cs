@@ -6,6 +6,7 @@ using NooksApi.Data.Enums;
 using NooksApi.Dtos.Common;
 using NooksApi.Dtos.Likes;
 using NooksApi.Dtos.Listings;
+using NooksApi.Services.Storage;
 
 namespace NooksApi.Services;
 
@@ -16,11 +17,13 @@ public class ListingLikeService
 
     private readonly NooksDbContext _dbContext;
     private readonly TimeProvider _timeProvider;
+    private readonly IStorageService _storage;
 
-    public ListingLikeService(NooksDbContext dbContext, TimeProvider timeProvider)
+    public ListingLikeService(NooksDbContext dbContext, TimeProvider timeProvider, IStorageService storage)
     {
         _dbContext = dbContext;
         _timeProvider = timeProvider;
+        _storage = storage;
     }
 
     public async Task<bool> LikeAsync(Guid userId, string slug, CancellationToken cancellationToken = default)
@@ -121,7 +124,7 @@ public class ListingLikeService
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(x => x.Listing!)
-            .Select(ListingShortDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider)))
+            .Select(ListingShortDto.QueryProjection(OpeningHoursHelper.GetCurrentMoment(_timeProvider), _storage.PublicBaseUrl))
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<ListingShortDto>

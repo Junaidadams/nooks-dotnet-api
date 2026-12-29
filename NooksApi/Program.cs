@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using FluentValidation;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -9,16 +10,21 @@ using NooksApi.Data;
 using NooksApi.Data.Entities;
 using NooksApi.Data.Interceptors;
 using NooksApi.Data.Seeders;
+using NooksApi.Endpoints.Auth;
 using NooksApi.Endpoints.Geocoding;
 using NooksApi.Endpoints.Likes;
 using NooksApi.Endpoints.Listings;
+using NooksApi.Endpoints.Photos;
+using NooksApi.Endpoints.Users;
 using NooksApi.Extensions;
 using NooksApi.Handlers;
 using NooksApi.Options;
 using NooksApi.Queues;
 using NooksApi.Services;
+using NooksApi.Services.Auth;
 using NooksApi.Services.Email;
 using NooksApi.Services.Geocoding;
+using NooksApi.Services.Photos;
 using Resend;
 using Serilog;
 
@@ -75,6 +81,9 @@ builder.Services.AddTransient<IResend, ResendClient>();
 builder.Services.AddScoped<ResendEmailService>();
 
 builder.Services.AddApiStorage(builder.Configuration);
+builder.Services.Configure<PhotoUploadSettings>(builder.Configuration.GetSection(nameof(PhotoUploadSettings)));
+builder.Services.AddSingleton<PhotoProcessor>();
+builder.Services.AddScoped<ListingPhotoService>();
 
 var resendSettings = builder.Configuration.TryGetSection<ResendSettings>();
 builder.Services.Configure<ResendClientOptions>(o =>
@@ -83,14 +92,31 @@ builder.Services.Configure<ResendClientOptions>(o =>
     o.ThrowExceptions = true;
 });
 
+builder.Services.AddDataProtection()
+    .SetApplicationName(ConfigurationConstants.DataProtectionApplicationName)
+    .PersistKeysToDbContext<NooksDbContext>();
+
+builder.Configuration.TryGetSection<AuthSettings>();
+builder.Services.Configure<AuthSettings>(builder.Configuration.GetSection(nameof(AuthSettings)));
+builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<ExternalLoginService>();
+
 builder.Services.AddIdentity<AppUser, IdentityRole<Guid>>(options =>
 {
+    options.User.RequireUniqueEmail = true;
+    options.Password.RequiredLength = AuthConstants.MinPasswordLength;
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
     options.SignIn.RequireConfirmedEmail = true;
     options.Lockout.MaxFailedAccessAttempts = 5;
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 })
     .AddEntityFrameworkStores<NooksDbContext>()
     .AddDefaultTokenProviders();
+
+builder.Services.AddApiGoogleAuthentication(builder.Configuration);
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -167,8 +193,11 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(HealthCheckConstants.Ready) });
+app.MapAuth();
+app.MapUsers();
 app.MapListings();
 app.MapLikes();
+app.MapPhotos();
 app.MapGeocoding();
 
 app.Run();

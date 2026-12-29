@@ -6,7 +6,11 @@ namespace NooksApi.Tests.Infrastructure;
 
 public sealed class PostgisContainerFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgis/postgis:16-3.4").Build();
+    private const int MaxConnections = 1000;
+
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgis/postgis:16-3.4")
+        .WithCommand("-c", $"max_connections={MaxConnections}")
+        .Build();
 
     public Task InitializeAsync() => _container.StartAsync();
 

@@ -14,14 +14,9 @@ public sealed class GetMyLikesEndpoint : IEndpoint
         endpoint.MapGet("/me/likes",
                 async ([AsParameters] MyLikesQuery query, ClaimsPrincipal user, ListingLikeService service, CancellationToken cancellationToken) =>
                 {
-                    var userId = user.GetUserId();
+                    var userId = user.GetRequiredUserId();
 
-                    if (userId is null)
-                    {
-                        return Results.Unauthorized();
-                    }
-
-                    return Results.Ok(await service.GetMyLikesAsync(userId.Value, query, cancellationToken));
+                    return Results.Ok(await service.GetMyLikesAsync(userId, query, cancellationToken));
                 })
             .RequireAuthorization()
             .WithValidation<MyLikesQuery>()

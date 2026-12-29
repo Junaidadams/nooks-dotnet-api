@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -5,7 +6,7 @@ using NooksApi.Data.Entities;
 
 namespace NooksApi.Data;
 
-public class NooksDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
+public class NooksDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>, IDataProtectionKeyContext
 {
     public NooksDbContext(DbContextOptions<NooksDbContext> options)
         : base(options)
@@ -23,6 +24,7 @@ public class NooksDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<GeocodeCacheEntry> GeocodeCacheEntries => Set<GeocodeCacheEntry>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

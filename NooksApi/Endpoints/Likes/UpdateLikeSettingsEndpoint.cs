@@ -14,14 +14,9 @@ public sealed class UpdateLikeSettingsEndpoint : IEndpoint
         endpoint.MapPut("/me/likes/settings",
                 async (UpdateLikeSettingsRequest request, ClaimsPrincipal user, ListingLikeService service, CancellationToken cancellationToken) =>
                 {
-                    var userId = user.GetUserId();
+                    var userId = user.GetRequiredUserId();
 
-                    if (userId is null)
-                    {
-                        return Results.Unauthorized();
-                    }
-
-                    var updated = await service.UpdateSettingsAsync(userId.Value, request.IsAnonymous, cancellationToken);
+                    var updated = await service.UpdateSettingsAsync(userId, request.IsAnonymous, cancellationToken);
 
                     return updated ? Results.NoContent() : Results.NotFound();
                 })

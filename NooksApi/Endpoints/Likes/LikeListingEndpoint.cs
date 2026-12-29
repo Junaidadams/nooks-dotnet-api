@@ -13,14 +13,9 @@ public sealed class LikeListingEndpoint : IEndpoint
         endpoint.MapPost("/listings/{slug}/like",
                 async (string slug, ClaimsPrincipal user, ListingLikeService service, CancellationToken cancellationToken) =>
                 {
-                    var userId = user.GetUserId();
+                    var userId = user.GetRequiredUserId();
 
-                    if (userId is null)
-                    {
-                        return Results.Unauthorized();
-                    }
-
-                    var found = await service.LikeAsync(userId.Value, slug, cancellationToken);
+                    var found = await service.LikeAsync(userId, slug, cancellationToken);
 
                     return found ? Results.NoContent() : Results.NotFound();
                 })

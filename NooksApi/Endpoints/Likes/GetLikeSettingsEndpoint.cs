@@ -12,14 +12,9 @@ public sealed class GetLikeSettingsEndpoint : IEndpoint
         endpoint.MapGet("/me/likes/settings",
                 async (ClaimsPrincipal user, ListingLikeService service, CancellationToken cancellationToken) =>
                 {
-                    var userId = user.GetUserId();
+                    var userId = user.GetRequiredUserId();
 
-                    if (userId is null)
-                    {
-                        return Results.Unauthorized();
-                    }
-
-                    var settings = await service.GetSettingsAsync(userId.Value, cancellationToken);
+                    var settings = await service.GetSettingsAsync(userId, cancellationToken);
 
                     return settings is null ? Results.NotFound() : Results.Ok(settings);
                 })

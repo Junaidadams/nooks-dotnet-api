@@ -24,6 +24,13 @@ public static class RateLimitingExtensions
 
             options.AddPolicy(RateLimitConstants.Geocode, context =>
                 CreateFixedWindowPartition(context, permitLimit: 20));
+
+            options.AddPolicy(RateLimitConstants.PhotoUpload, _ =>
+                RateLimitPartition.GetConcurrencyLimiter(RateLimitConstants.PhotoUpload, _ => new ConcurrencyLimiterOptions
+                {
+                    PermitLimit = 2,
+                    QueueLimit = 0
+                }));
         });
 
         return services;

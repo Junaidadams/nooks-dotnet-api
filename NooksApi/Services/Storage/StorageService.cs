@@ -2,6 +2,8 @@ using System.Net;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.Extensions.Options;
+using NooksApi.Data.Enums;
+using NooksApi.Dtos.Storage;
 using NooksApi.Options;
 
 namespace NooksApi.Services.Storage;
@@ -74,7 +76,7 @@ public class StorageService : IStorageService
         return _s3.GetPreSignedURLAsync(request);
     }
 
-    public async Task<StoredObjectInfo?> GetObjectInfoAsync(
+    public async Task<StoredObjectInfoDto?> GetObjectInfoAsync(
         StorageBucket bucket,
         string key,
         CancellationToken cancellationToken = default)
@@ -83,7 +85,7 @@ public class StorageService : IStorageService
         {
             var response = await _s3.GetObjectMetadataAsync(GetBucketName(bucket), key, cancellationToken);
 
-            return new StoredObjectInfo(response.ContentLength, response.Headers.ContentType);
+            return new StoredObjectInfoDto(response.ContentLength, response.Headers.ContentType);
         }
         catch (AmazonS3Exception exception) when (exception.StatusCode == HttpStatusCode.NotFound)
         {

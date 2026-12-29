@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.RateLimiting;
 using NooksApi.Constants;
 using NooksApi.Dtos.Auth;
 using NooksApi.Extensions;
@@ -11,7 +10,7 @@ public sealed class LoginEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder endpoint)
     {
         endpoint.MapPost("/auth/login",
-                async (LoginRequest request, AccountService service) =>
+                async (LoginRequest request, AuthService service) =>
                 {
                     var status = await service.LoginAsync(request);
 

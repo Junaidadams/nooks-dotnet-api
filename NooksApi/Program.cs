@@ -18,12 +18,14 @@ using NooksApi.Endpoints.Photos;
 using NooksApi.Endpoints.Users;
 using NooksApi.Extensions;
 using NooksApi.Handlers;
+using NooksApi.Helpers;
 using NooksApi.Options;
 using NooksApi.Queues;
-using NooksApi.Services;
 using NooksApi.Services.Auth;
 using NooksApi.Services.Email;
 using NooksApi.Services.Geocoding;
+using NooksApi.Services.Likes;
+using NooksApi.Services.Listings;
 using NooksApi.Services.Photos;
 using Resend;
 using Serilog;
@@ -98,8 +100,7 @@ builder.Services.AddDataProtection()
 
 builder.Configuration.TryGetSection<AuthSettings>();
 builder.Services.Configure<AuthSettings>(builder.Configuration.GetSection(nameof(AuthSettings)));
-builder.Services.AddScoped<AccountService>();
-builder.Services.AddScoped<ExternalLoginService>();
+builder.Services.AddScoped<AuthService>();
 
 builder.Services.AddIdentity<AppUser, IdentityRole<Guid>>(options =>
 {

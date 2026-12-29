@@ -21,7 +21,7 @@ public class NominatimClient
     {
         var url = $"search?q={Uri.EscapeDataString(query)}&format=jsonv2&addressdetails=1&countrycodes={CountryCode}&limit={SearchResultLimit}";
 
-        var places = await GetAsync<List<NominatimPlace>>(url, cancellationToken) ?? [];
+        var places = await GetAsync<List<NominatimPlaceDto>>(url, cancellationToken) ?? [];
 
         return places
             .Select(ToResult)
@@ -35,7 +35,7 @@ public class NominatimClient
         var lon = longitude.ToString(CultureInfo.InvariantCulture);
         var url = $"reverse?lat={lat}&lon={lon}&format=jsonv2&addressdetails=1&zoom=18";
 
-        var place = await GetAsync<NominatimPlace>(url, cancellationToken);
+        var place = await GetAsync<NominatimPlaceDto>(url, cancellationToken);
 
         return place is null ? null : ToResult(place);
     }
@@ -50,7 +50,7 @@ public class NominatimClient
         return await response.Content.ReadFromJsonAsync<T>(cancellationToken);
     }
 
-    private static GeocodeResultDto? ToResult(NominatimPlace place)
+    private static GeocodeResultDto? ToResult(NominatimPlaceDto place)
     {
         var latitudeParsed = double.TryParse(place.Lat, CultureInfo.InvariantCulture, out var latitude);
         var longitudeParsed = double.TryParse(place.Lon, CultureInfo.InvariantCulture, out var longitude);

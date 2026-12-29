@@ -5,7 +5,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NooksApi.Data;
-using NooksApi.Services.Storage;
+using NooksApi.Data.Enums;
 using NooksApi.Tests.Infrastructure;
 using Xunit;
 
@@ -253,16 +253,4 @@ public class PhotoUploadTests
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Single(factory.Storage.Keys(StorageBucket.Public));
     }
-}
-
-file sealed class UnbufferedStream : MemoryStream
-{
-    public UnbufferedStream(byte[] bytes)
-        : base(bytes)
-    {
-    }
-
-    public override bool CanSeek => false;
-
-    public override long Length => throw new NotSupportedException();
 }

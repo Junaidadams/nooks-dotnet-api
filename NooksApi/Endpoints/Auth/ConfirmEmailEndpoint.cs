@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.RateLimiting;
 using NooksApi.Constants;
 using NooksApi.Dtos.Auth;
 using NooksApi.Extensions;
@@ -11,7 +10,7 @@ public sealed class ConfirmEmailEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder endpoint)
     {
         endpoint.MapPost("/auth/confirm-email",
-                async (ConfirmEmailRequest request, AccountService service) =>
+                async (ConfirmEmailRequest request, AuthService service) =>
                 {
                     var result = await service.ConfirmEmailAsync(request);
 

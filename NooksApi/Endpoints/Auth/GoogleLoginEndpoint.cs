@@ -9,7 +9,7 @@ public sealed class GoogleLoginEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder endpoint)
     {
         endpoint.MapGet("/auth/google",
-                async (string? returnUrl, ExternalLoginService service) =>
+                async (string? returnUrl, AuthService service) =>
                 {
                     var properties = await service.CreateGoogleChallengeAsync(returnUrl);
 

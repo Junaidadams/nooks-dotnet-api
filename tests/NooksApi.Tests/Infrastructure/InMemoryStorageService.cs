@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using NooksApi.Data.Enums;
+using NooksApi.Dtos.Storage;
 using NooksApi.Services.Storage;
 
 namespace NooksApi.Tests.Infrastructure;
@@ -44,14 +46,14 @@ public sealed class InMemoryStorageService : IStorageService
     public Task<string> CreatePrivateDownloadUrlAsync(string key, CancellationToken cancellationToken = default)
         => Task.FromResult($"https://download.test/{key}");
 
-    public Task<StoredObjectInfo?> GetObjectInfoAsync(
+    public Task<StoredObjectInfoDto?> GetObjectInfoAsync(
         StorageBucket bucket,
         string key,
         CancellationToken cancellationToken = default)
     {
         var file = Get(bucket, key);
 
-        return Task.FromResult(file is null ? null : new StoredObjectInfo(file.Content.Length, file.ContentType));
+        return Task.FromResult(file is null ? null : new StoredObjectInfoDto(file.Content.Length, file.ContentType));
     }
 
     public Task DeleteAsync(StorageBucket bucket, string key, CancellationToken cancellationToken = default)

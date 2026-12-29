@@ -1,5 +1,5 @@
 using NooksApi.Dtos.Listings;
-using NooksApi.Services;
+using NooksApi.Services.Listings;
 
 namespace NooksApi.Endpoints.Listings;
 

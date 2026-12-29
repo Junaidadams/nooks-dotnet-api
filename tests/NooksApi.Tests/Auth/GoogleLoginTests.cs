@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NooksApi.Data;
 using NooksApi.Data.Entities;
+using NooksApi.Data.Enums;
+using NooksApi.Helpers;
 using NooksApi.Services.Auth;
 using NooksApi.Tests.Infrastructure;
 using Xunit;
@@ -105,9 +107,9 @@ public class GoogleLoginTests
     {
         await using var factory = new NooksApiFactory(await _postgres.CreateDatabaseAsync());
         using var scope = factory.Services.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<ExternalLoginService>();
+        var service = scope.ServiceProvider.GetRequiredService<AuthService>();
 
-        var result = await service.ResolveUserAsync(CreateInfo());
+        var result = await service.ResolveGoogleUserAsync(CreateInfo());
 
         Assert.Equal(ExternalLoginStatus.Succeeded, result.Status);
         Assert.Equal(Email, result.User!.Email);
@@ -124,10 +126,10 @@ public class GoogleLoginTests
     {
         await using var factory = new NooksApiFactory(await _postgres.CreateDatabaseAsync());
         using var scope = factory.Services.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<ExternalLoginService>();
+        var service = scope.ServiceProvider.GetRequiredService<AuthService>();
 
-        var first = await service.ResolveUserAsync(CreateInfo());
-        var second = await service.ResolveUserAsync(CreateInfo(email: "changed@example.com"));
+        var first = await service.ResolveGoogleUserAsync(CreateInfo());
+        var second = await service.ResolveGoogleUserAsync(CreateInfo(email: "changed@example.com"));
 
         Assert.Equal(ExternalLoginStatus.Succeeded, second.Status);
         Assert.Equal(first.User!.Id, second.User!.Id);
@@ -143,7 +145,7 @@ public class GoogleLoginTests
         var existing = new AppUser { UserName = Email, Email = Email, EmailConfirmed = true, DisplayName = "Yusuf" };
         await userManager.CreateAsync(existing, "correct horse battery");
 
-        var result = await scope.ServiceProvider.GetRequiredService<ExternalLoginService>().ResolveUserAsync(CreateInfo());
+        var result = await scope.ServiceProvider.GetRequiredService<AuthService>().ResolveGoogleUserAsync(CreateInfo());
 
         Assert.Equal(ExternalLoginStatus.Succeeded, result.Status);
         Assert.Equal(existing.Id, result.User!.Id);
@@ -161,7 +163,7 @@ public class GoogleLoginTests
         await userManager.CreateAsync(squatted, "attackers password");
         var stampBefore = squatted.SecurityStamp;
 
-        var result = await scope.ServiceProvider.GetRequiredService<ExternalLoginService>().ResolveUserAsync(CreateInfo());
+        var result = await scope.ServiceProvider.GetRequiredService<AuthService>().ResolveGoogleUserAsync(CreateInfo());
 
         Assert.Equal(ExternalLoginStatus.Succeeded, result.Status);
         Assert.True(result.User!.EmailConfirmed);
@@ -177,8 +179,8 @@ public class GoogleLoginTests
         await using var factory = new NooksApiFactory(await _postgres.CreateDatabaseAsync());
         using var scope = factory.Services.CreateScope();
 
-        var result = await scope.ServiceProvider.GetRequiredService<ExternalLoginService>()
-            .ResolveUserAsync(CreateInfo(email: email, verified: verified));
+        var result = await scope.ServiceProvider.GetRequiredService<AuthService>()
+            .ResolveGoogleUserAsync(CreateInfo(email: email, verified: verified));
 
         Assert.Equal(ExternalLoginStatus.EmailNotVerified, result.Status);
         Assert.Equal(0, await scope.ServiceProvider.GetRequiredService<NooksDbContext>().Users.CountAsync());
@@ -189,12 +191,12 @@ public class GoogleLoginTests
     {
         await using var factory = new NooksApiFactory(await _postgres.CreateDatabaseAsync());
         using var scope = factory.Services.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<ExternalLoginService>();
-        var created = await service.ResolveUserAsync(CreateInfo());
+        var service = scope.ServiceProvider.GetRequiredService<AuthService>();
+        var created = await service.ResolveGoogleUserAsync(CreateInfo());
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         await userManager.SetLockoutEndDateAsync(created.User!, DateTimeOffset.UtcNow.AddHours(1));
 
-        var result = await service.ResolveUserAsync(CreateInfo());
+        var result = await service.ResolveGoogleUserAsync(CreateInfo());
 
         Assert.Equal(ExternalLoginStatus.LockedOut, result.Status);
     }

@@ -1,5 +1,6 @@
 using NooksApi.Data.Entities;
-using NooksApi.Services;
+using NooksApi.Dtos.OpeningPeriods;
+using NooksApi.Helpers;
 using Xunit;
 
 namespace NooksApi.Tests.OpeningHours;
@@ -25,7 +26,7 @@ public class OpeningPeriodExpressionsTests
 
     private static bool IsOpen(OpeningPeriod[] periods, DayOfWeek day, string time)
     {
-        var moment = new OpeningMoment(day, day == DayOfWeek.Sunday ? DayOfWeek.Saturday : day - 1, TimeOnly.Parse(time));
+        var moment = new OpeningMomentDto(day, day == DayOfWeek.Sunday ? DayOfWeek.Saturday : day - 1, TimeOnly.Parse(time));
         var isOpen = OpeningPeriodExpressions.IsOpenAt(moment).Compile();
 
         return periods.Any(isOpen);

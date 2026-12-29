@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.RateLimiting;
 using NooksApi.Constants;
 using NooksApi.Dtos.Auth;
 using NooksApi.Extensions;
@@ -11,7 +10,7 @@ public sealed class ResetPasswordEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder endpoint)
     {
         endpoint.MapPost("/auth/reset-password",
-                async (ResetPasswordRequest request, AccountService service) =>
+                async (ResetPasswordRequest request, AuthService service) =>
                 {
                     var result = await service.ResetPasswordAsync(request);
 

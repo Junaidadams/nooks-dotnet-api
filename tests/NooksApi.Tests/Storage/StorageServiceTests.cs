@@ -1,5 +1,6 @@
 using Amazon.Runtime;
 using Amazon.S3;
+using NooksApi.Data.Enums;
 using NooksApi.Options;
 using NooksApi.Services.Storage;
 using Xunit;

@@ -3,7 +3,7 @@ using NooksApi.Dtos.Common;
 using NooksApi.Dtos.Likes;
 using NooksApi.Dtos.Listings;
 using NooksApi.Extensions;
-using NooksApi.Services;
+using NooksApi.Services.Likes;
 
 namespace NooksApi.Endpoints.Likes;
 

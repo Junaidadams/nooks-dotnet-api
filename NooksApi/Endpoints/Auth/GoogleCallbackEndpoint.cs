@@ -9,7 +9,7 @@ public sealed class GoogleCallbackEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder endpoint)
     {
         endpoint.MapGet(AuthConstants.GoogleCallbackPath,
-                async (string? returnUrl, ExternalLoginService service) =>
+                async (string? returnUrl, AuthService service) =>
                 {
                     var redirectUrl = await service.CompleteGoogleLoginAsync(returnUrl);
 

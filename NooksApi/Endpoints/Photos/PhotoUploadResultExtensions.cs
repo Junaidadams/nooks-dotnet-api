@@ -1,10 +1,11 @@
-using NooksApi.Services.Photos;
+using NooksApi.Data.Enums;
+using NooksApi.Dtos.ListingPhotos;
 
 namespace NooksApi.Endpoints.Photos;
 
 public static class PhotoUploadResultExtensions
 {
-    public static IResult ToHttpResult(this PhotoUploadResult result, string slug) => result.Status switch
+    public static IResult ToHttpResult(this PhotoUploadResultDto result, string slug) => result.Status switch
     {
         PhotoUploadStatus.Created => Results.Created($"/listings/{slug}", result.Photo),
         PhotoUploadStatus.ListingNotFound => Results.NotFound(),

@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using NooksApi.Dtos.Likes;
 using NooksApi.Extensions;
-using NooksApi.Services;
+using NooksApi.Services.Likes;
 
 namespace NooksApi.Endpoints.Likes;
 

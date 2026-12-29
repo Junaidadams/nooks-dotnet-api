@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using NooksApi.Data;
-using NooksApi.Services;
+using NooksApi.Services.Listings;
 using NooksApi.Tests.Infrastructure;
 using Xunit;
 

@@ -5,7 +5,7 @@ using NetTopologySuite.Geometries;
 using NooksApi.Constants;
 using NooksApi.Data.Entities;
 using NooksApi.Data.Enums;
-using NooksApi.Services;
+using NooksApi.Services.Listings;
 
 namespace NooksApi.Data.Seeders;
 

@@ -1,5 +1,5 @@
 using NooksApi.Dtos.Likes;
-using NooksApi.Services;
+using NooksApi.Services.Likes;
 
 namespace NooksApi.Endpoints.Likes;
 

@@ -1,3 +1,6 @@
+using NooksApi.Data.Enums;
+using NooksApi.Dtos.Storage;
+
 namespace NooksApi.Services.Storage;
 
 public interface IStorageService
@@ -17,7 +20,7 @@ public interface IStorageService
 
     Task<string> CreatePrivateDownloadUrlAsync(string key, CancellationToken cancellationToken = default);
 
-    Task<StoredObjectInfo?> GetObjectInfoAsync(StorageBucket bucket, string key, CancellationToken cancellationToken = default);
+    Task<StoredObjectInfoDto?> GetObjectInfoAsync(StorageBucket bucket, string key, CancellationToken cancellationToken = default);
 
     Task DeleteAsync(StorageBucket bucket, string key, CancellationToken cancellationToken = default);
 }

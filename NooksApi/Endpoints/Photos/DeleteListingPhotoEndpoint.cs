@@ -1,6 +1,6 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.RateLimiting;
 using NooksApi.Constants;
+using NooksApi.Data.Enums;
 using NooksApi.Extensions;
 using NooksApi.Services.Photos;
 

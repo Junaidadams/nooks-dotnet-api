@@ -1,4 +1,4 @@
-using NooksApi.Services.Auth;
+using NooksApi.Data.Enums;
 
 namespace NooksApi.Endpoints.Auth;
 

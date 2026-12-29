@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.RateLimiting;
 using NooksApi.Constants;
 using NooksApi.Dtos.Auth;
 using NooksApi.Extensions;
@@ -11,7 +10,7 @@ public sealed class RegisterEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder endpoint)
     {
         endpoint.MapPost("/auth/register",
-                async (RegisterRequest request, AccountService service, CancellationToken cancellationToken) =>
+                async (RegisterRequest request, AuthService service, CancellationToken cancellationToken) =>
                 {
                     var result = await service.RegisterAsync(request, cancellationToken);
 

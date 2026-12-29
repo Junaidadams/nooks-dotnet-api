@@ -1,7 +1,8 @@
 using System.Text;
-using Microsoft.Extensions.Options;
+using NooksApi.Data.Enums;
+using NooksApi.Dtos.ListingPhotos;
+using NooksApi.Helpers;
 using NooksApi.Options;
-using NooksApi.Services.Photos;
 using NooksApi.Tests.Infrastructure;
 using SkiaSharp;
 using Xunit;
@@ -13,7 +14,7 @@ public class PhotoProcessorTests
     private static PhotoProcessor CreateProcessor()
         => new(Microsoft.Extensions.Options.Options.Create(new PhotoUploadSettings()));
 
-    private static ProcessedPhoto Process(byte[] content)
+    private static ProcessedPhotoDto Process(byte[] content)
     {
         using var stream = new MemoryStream(content);
 

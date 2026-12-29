@@ -7,7 +7,7 @@ public sealed class LogoutEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder endpoint)
     {
         endpoint.MapPost("/auth/logout",
-                async (AccountService service) =>
+                async (AuthService service) =>
                 {
                     await service.LogoutAsync();
 

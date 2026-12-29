@@ -1,9 +1,8 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.RateLimiting;
 using NooksApi.Constants;
 using NooksApi.Dtos.Likes;
 using NooksApi.Extensions;
-using NooksApi.Services;
+using NooksApi.Services.Likes;
 
 namespace NooksApi.Endpoints.Likes;
 

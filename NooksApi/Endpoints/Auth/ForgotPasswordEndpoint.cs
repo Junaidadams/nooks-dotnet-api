@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.RateLimiting;
 using NooksApi.Constants;
 using NooksApi.Dtos.Auth;
 using NooksApi.Extensions;
@@ -11,7 +10,7 @@ public sealed class ForgotPasswordEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder endpoint)
     {
         endpoint.MapPost("/auth/forgot-password",
-                async (ForgotPasswordRequest request, AccountService service, CancellationToken cancellationToken) =>
+                async (ForgotPasswordRequest request, AuthService service, CancellationToken cancellationToken) =>
                 {
                     await service.ForgotPasswordAsync(request.Email, cancellationToken);
 

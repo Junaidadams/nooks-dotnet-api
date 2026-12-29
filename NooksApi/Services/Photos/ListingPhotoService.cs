@@ -5,17 +5,11 @@ using NooksApi.Data;
 using NooksApi.Data.Entities;
 using NooksApi.Data.Enums;
 using NooksApi.Dtos.ListingPhotos;
+using NooksApi.Helpers;
 using NooksApi.Options;
 using NooksApi.Services.Storage;
 
 namespace NooksApi.Services.Photos;
-
-public enum PhotoDeleteStatus
-{
-    Deleted = 0,
-    NotFound = 1,
-    Forbidden = 2
-}
 
 public class ListingPhotoService
 {
@@ -42,7 +36,7 @@ public class ListingPhotoService
         _logger = logger;
     }
 
-    public async Task<PhotoUploadResult> UploadAsync(
+    public async Task<PhotoUploadResultDto> UploadAsync(
         Guid userId,
         string slug,
         Stream body,
@@ -51,7 +45,7 @@ public class ListingPhotoService
     {
         if (contentLength > _settings.MaxBytes)
         {
-            return new PhotoUploadResult(PhotoUploadStatus.FileTooLarge);
+            return new PhotoUploadResultDto(PhotoUploadStatus.FileTooLarge);
         }
 
         var listingId = await _dbContext.Listings
@@ -61,7 +55,7 @@ public class ListingPhotoService
 
         if (listingId is null)
         {
-            return new PhotoUploadResult(PhotoUploadStatus.ListingNotFound);
+            return new PhotoUploadResultDto(PhotoUploadStatus.ListingNotFound);
         }
 
         var photoCount = await _dbContext.ListingPhotos
@@ -69,7 +63,7 @@ public class ListingPhotoService
 
         if (photoCount >= _settings.MaxPhotosPerListing)
         {
-            return new PhotoUploadResult(PhotoUploadStatus.TooManyPhotos);
+            return new PhotoUploadResultDto(PhotoUploadStatus.TooManyPhotos);
         }
 
         var since = _timeProvider.GetUtcNow().UtcDateTime.AddDays(-1);
@@ -78,33 +72,33 @@ public class ListingPhotoService
 
         if (uploadsToday >= _settings.MaxUploadsPerUserPerDay)
         {
-            return new PhotoUploadResult(PhotoUploadStatus.DailyLimitReached);
+            return new PhotoUploadResultDto(PhotoUploadStatus.DailyLimitReached);
         }
 
         var storedBytes = await _dbContext.ListingPhotos.SumAsync(x => x.SizeBytes, cancellationToken);
 
         if (storedBytes >= _settings.TotalStorageLimitBytes)
         {
-            return new PhotoUploadResult(PhotoUploadStatus.StorageFull);
+            return new PhotoUploadResultDto(PhotoUploadStatus.StorageFull);
         }
 
         using var buffer = await ReadWithLimitAsync(body, cancellationToken);
 
         if (buffer is null)
         {
-            return new PhotoUploadResult(PhotoUploadStatus.FileTooLarge);
+            return new PhotoUploadResultDto(PhotoUploadStatus.FileTooLarge);
         }
 
         var processed = await Task.Run(() => _processor.Process(buffer), cancellationToken);
 
         if (processed.Status == PhotoProcessingStatus.UnsupportedImage)
         {
-            return new PhotoUploadResult(PhotoUploadStatus.UnsupportedImage);
+            return new PhotoUploadResultDto(PhotoUploadStatus.UnsupportedImage);
         }
 
         if (processed.Status == PhotoProcessingStatus.DimensionsTooLarge)
         {
-            return new PhotoUploadResult(PhotoUploadStatus.DimensionsTooLarge);
+            return new PhotoUploadResultDto(PhotoUploadStatus.DimensionsTooLarge);
         }
 
         var key = StorageKeys.ListingPhoto(listingId.Value, PhotoConstants.WebpExtension);
@@ -140,7 +134,7 @@ public class ListingPhotoService
             throw;
         }
 
-        return new PhotoUploadResult(PhotoUploadStatus.Created, new ListingPhotoShortDto
+        return new PhotoUploadResultDto(PhotoUploadStatus.Created, new ListingPhotoShortDto
         {
             Id = photo.Id,
             Url = _storage.GetPublicUrl(key),

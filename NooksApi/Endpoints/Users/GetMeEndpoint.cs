@@ -10,7 +10,7 @@ public sealed class GetMeEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder endpoint)
     {
         endpoint.MapGet("/me",
-                async (ClaimsPrincipal user, AccountService service, CancellationToken cancellationToken) =>
+                async (ClaimsPrincipal user, AuthService service, CancellationToken cancellationToken) =>
                 {
                     var userId = user.GetRequiredUserId();
 

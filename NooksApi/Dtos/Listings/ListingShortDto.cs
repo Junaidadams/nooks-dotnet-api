@@ -4,7 +4,8 @@ using NetTopologySuite.Geometries;
 using NooksApi.Data.Entities;
 using NooksApi.Data.Enums;
 using NooksApi.Dtos.ListingPhotos;
-using NooksApi.Services;
+using NooksApi.Dtos.OpeningPeriods;
+using NooksApi.Helpers;
 
 namespace NooksApi.Dtos.Listings;
 
@@ -29,7 +30,7 @@ public sealed record ListingShortDto
     public bool? IsOpenNow { get; init; }
     public required List<ListingPhotoShortDto> Photos { get; init; }
 
-    public static Expression<Func<Listing, ListingShortDto>> QueryProjection(OpeningMoment moment, string publicBaseUrl, Point? origin = null)
+    public static Expression<Func<Listing, ListingShortDto>> QueryProjection(OpeningMomentDto moment, string publicBaseUrl, Point? origin = null)
     {
         var isOpen = OpeningPeriodExpressions.IsOpenAt(moment);
 
